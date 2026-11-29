@@ -87,3 +87,46 @@
 .task-start-details,.task-advanced{margin:12px 0}
 .task-advanced .extra-fields>label{margin-top:12px}
 @media(max-width:480px){.guide-inputs,.quick-day-form{padding-inline:14px}.guide-inputs>div{display:grid;justify-content:stretch}.guide-inputs .segmented{width:100%}.guide-inputs .segmented button{flex:1;white-space:normal;min-height:36px}.guide-card .next-step-bottom .button{width:100%}.day-close-line .button{white-space:normal;width:100%}}
+
+
+/* OneByOne 1.3 — everyday rhythms */
+.rhythm-quick{margin-bottom:22px}
+.rhythm-body{padding:0 22px 20px}
+.rhythm-body>.small-caption{margin:0 0 10px}
+.rhythm-quick-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.rhythm-quick-row>span{min-width:0;overflow-wrap:anywhere}
+.rhythm-quick-row strong,.rhythm-quick-row small{display:block}
+.rhythm-quick-row small{font-size:12px;color:var(--muted)}
+.rhythm-quick-row .button{flex-shrink:0}
+.rhythm-toolbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:20px}
+.rhythm-toolbar form{display:flex;flex:1;min-width:220px;gap:8px;align-items:center}
+.rhythm-toolbar form input{width:100%;min-width:0}
+.rhythm-toolbar .segmented{flex-shrink:0}
+.rhythm-cell{min-width:35px;width:auto;max-width:100%;padding-inline:7px;overflow:hidden;font-variant-numeric:tabular-nums;font-size:12px}
+.rhythm-cell.recorded:not(.checked){border-color:var(--muted)}
+.rhythm-cell.checked{color:var(--ink)}
+.rhythm-cell:disabled{cursor:default;opacity:.45}
+.rhythm-pagination{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:15px;padding:18px;font-size:13px}
+.habit-table-row>div{min-width:0;overflow-wrap:anywhere}
+.mood-options{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:12px 0}
+.mood-choice{background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:10px 3px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;min-width:0;white-space:normal;line-height:1.55}
+.mood-choice.chosen{border-color:var(--accent);background:var(--accent-soft);font-weight:600}
+.mood-glyph{font-size:21px;color:var(--muted);line-height:1.2}
+.mood-choice.chosen .mood-glyph{color:var(--accent-light)}
+.mood-history,.rhythm-review{margin-bottom:24px}
+.mood-calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin:8px 0 15px}
+.mood-day{display:grid;gap:3px;min-height:64px;min-width:0;border:1px dashed var(--line);border-radius:8px;padding:8px 4px;color:var(--muted);background:var(--bg);text-align:center;font-size:12px;line-height:1.4}
+.mood-day small{font-size:10px;overflow-wrap:anywhere}
+.mood-day[class*="level-"]{border-style:solid;color:var(--ink)}
+.mood-day.level-1{border-color:#7a879c;background:#7a879c25}
+.mood-day.level-2{border-color:#83989c;background:#83989c20}
+.mood-day.level-3{border-color:var(--muted);background:var(--surface-2)}
+.mood-day.level-4{border-color:var(--sage);background:#a7b89718}
+.mood-day.level-5{border-color:var(--gold);background:#d1b68a23}
+.mood-entry{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;border-top:1px solid var(--line);padding:14px 0}
+.mood-entry>div{min-width:0;overflow-wrap:anywhere}
+.mood-entry small{display:block;color:var(--muted);font-size:12px}
+.mood-entry p{white-space:pre-wrap;font-size:14px;margin-top:5px}
+.mood-tags{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px}
+.mood-tags label{display:flex!important;align-items:center;gap:6px;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:6px 10px;margin:0!important;cursor:pointer}
+@media(max-width:480px){.rhythm-body{padding-inline:14px}.mood-choice{font-size:11px;padding:9px 2px}.mood-calendar{gap:4px}.mood-day{min-height:54px;font-size:11px}.mood-day small{font-size:9px}.rhythm-toolbar form{min-width:100%}.rhythm-quick-row .button{padding-inline:8px}}

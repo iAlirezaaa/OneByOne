@@ -15,7 +15,7 @@ export function dateLabel(value, options = {}) { return new Intl.DateTimeFormat(
 export function timeToMinutes(value) { if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(value || '')) return null; const [h,m] = value.split(':').map(Number); return h*60+m; }
 export function minutesToTime(value) { const n = Math.max(0, Math.min(1439, Math.floor(value))); return `${String(Math.floor(n/60)).padStart(2,'0')}:${String(n%60).padStart(2,'0')}`; }
 export function durationLabel(minutes) { const n = Math.max(0, Math.round(minutes)); return n >= 60 ? `${fa(Math.floor(n/60))} ساعت${n%60 ? ` و ${fa(n%60)} دقیقه` : ''}` : `${fa(n)} دقیقه`; }
-export function defaults() { return {schema:SCHEMA,tasks:[],habits:[],sessions:[],reviews:{},dailyNotes:{},dailyCapacity:{},settings:{capacity:360,buffer:20,startTime:'09:00',endTime:'18:00',weekStart:6,theme:'dark',focusMinutes:25,breakMinutes:5,name:''},timer:null,onboarded:false}; }
+export function defaults() { return {schema:SCHEMA,tasks:[],habits:[],moods:{},sessions:[],reviews:{},dailyNotes:{},dailyCapacity:{},settings:{capacity:360,buffer:20,startTime:'09:00',endTime:'18:00',weekStart:6,theme:'dark',focusMinutes:25,breakMinutes:5,name:''},timer:null,onboarded:false}; }
 function cleanString(value, max = 1000) { return typeof value === 'string' ? value.slice(0,max) : ''; }
 function bounded(value, min, max, fallback) { const num = Number(normalizeDigits(value)); return Number.isFinite(num) ? Math.max(min,Math.min(max,Math.round(num))) : fallback; }
 export function cleanTask(raw) {
@@ -23,13 +23,35 @@ export function cleanTask(raw) {
   const date = validDate(raw.date) ? raw.date : '';
   return {id:cleanString(raw.id,80)||uid(),title:cleanString(raw.title,180).trim(),date,start:timeToMinutes(raw.start)!==null ? raw.start:'',estimate:bounded(raw.estimate,5,720,30),actual:bounded(raw.actual,0,100000,0),priority:PRIORITIES.includes(raw.priority)?raw.priority:'normal',energy:ENERGY.includes(raw.energy)?raw.energy:'medium',urgent:raw.urgent === true,done:raw.done===true,project:cleanString(raw.project,60),trigger:cleanString(raw.trigger,250),next:cleanString(raw.next,250),notes:cleanString(raw.notes,1500),createdAt:cleanString(raw.createdAt,40)||new Date().toISOString(),completedAt:cleanString(raw.completedAt,40)};
 }
+export function cleanHabit(raw){
+ if(!raw||typeof raw!=='object'||!cleanString(raw.title,100).trim())return null;
+ const dates=[...new Set((Array.isArray(raw.dates)?raw.dates:[]).filter(validDate))].sort();
+ const values={};
+ for(const [d,n] of Object.entries(raw.values&&typeof raw.values==='object'?raw.values:{})){
+   if(validDate(d)&&typeof n==='number'&&Number.isFinite(n)&&n>=0&&n<=1000000)values[d]=n;
+ }
+ const kind=raw.kind==='amount'?'amount':'check';
+ return {id:cleanString(raw.id,80)||uid(),title:cleanString(raw.title,100).trim(),cue:cleanString(raw.cue,200),category:cleanString(raw.category,60).trim(),target:bounded(raw.target,1,7,5),kind,amountGoal:bounded(raw.amountGoal,1,1000000,1),unit:cleanString(raw.unit,30).trim(),archived:raw.archived===true,dates,values};
+}
+
+export function cleanMood(raw){
+ if(!raw||typeof raw!=='object'||!Number.isInteger(raw.score)||raw.score<1||raw.score>5)return null;
+ return {score:raw.score,energy:['low','medium','high'].includes(raw.energy)?raw.energy:'',note:cleanString(raw.note,1000),tags:[...new Set((Array.isArray(raw.tags)?raw.tags:[]).filter(x=>['work','rest','sleep','social','movement','stress','other'].includes(x)))]};
+}
+
+export function normalizeMoodLog(raw){
+ const log={};
+ if(raw&&typeof raw==='object')for(const [date,entry] of Object.entries(raw)){if(validDate(date)){const m=cleanMood(entry);if(m)log[date]=m;}}
+ return log;
+}
 export function normalizeState(raw, strict = false) {
   if (!raw || typeof raw !== 'object' || (strict && (raw.schema!==SCHEMA || !Array.isArray(raw.tasks)))) throw new Error('این فایل، پشتیبان معتبر OneByOne نیست.');
   const state = defaults(); const s = raw.settings || {};
   state.tasks = [...new Map((Array.isArray(raw.tasks)?raw.tasks:[]).slice(0,10000).map(cleanTask).filter(Boolean).map(t=>[t.id,t])).values()];
   state.settings = {capacity:bounded(s.capacity,30,1440,360),buffer:bounded(s.buffer,0,80,20),startTime:timeToMinutes(s.startTime)!==null?s.startTime:'09:00',endTime:timeToMinutes(s.endTime)!==null?s.endTime:'18:00',weekStart:[0,1,6].includes(s.weekStart)?s.weekStart:6,theme:s.theme==='light'?'light':'dark',focusMinutes:bounded(s.focusMinutes,1,180,25),breakMinutes:bounded(s.breakMinutes,1,60,5),name:cleanString(s.name,40)};
   if(timeToMinutes(state.settings.endTime)<=timeToMinutes(state.settings.startTime)) {state.settings.startTime='09:00';state.settings.endTime='18:00';}
-  state.habits = (Array.isArray(raw.habits)?raw.habits:[]).slice(0,100).filter(h=>h&&cleanString(h.title,100).trim()).map(h=>({id:cleanString(h.id,80)||uid(),title:cleanString(h.title,100),cue:cleanString(h.cue,200),target:bounded(h.target,1,7,5),dates:[...new Set((Array.isArray(h.dates)?h.dates:[]).filter(validDate))].slice(0,10000)}));
+  state.habits = [...new Map((Array.isArray(raw.habits)?raw.habits:[]).map(cleanHabit).filter(Boolean).map(h=>[h.id,h])).values()];
+  state.moods=normalizeMoodLog(raw.moods);
   state.sessions=(Array.isArray(raw.sessions)?raw.sessions:[]).slice(-10000).filter(s=>s&&typeof s.id==='string'&&validDate(s.date)).map(s=>({id:cleanString(s.id,80),taskId:cleanString(s.taskId,80),date:s.date,minutes:bounded(s.minutes,0,180,0),at:cleanString(s.at,40)}));
   for(const key of ['reviews','dailyNotes']) for(const [date,obj] of Object.entries(raw[key]||{}).slice(-2000)) if(validDate(date)&&obj&&typeof obj==='object') {state[key][date]={}; for(const [field,val] of Object.entries(obj).slice(0,10)) if(/^[a-zA-Z]+$/.test(field)) state[key][date][field]=cleanString(val,3000);}
   for(const [date,n] of Object.entries(raw.dailyCapacity||{}).slice(-2000)) if(validDate(date)) state.dailyCapacity[date]=bounded(n,0,1440,360);
