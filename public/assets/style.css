@@ -130,3 +130,56 @@
 .mood-tags{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px}
 .mood-tags label{display:flex!important;align-items:center;gap:6px;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:6px 10px;margin:0!important;cursor:pointer}
 @media(max-width:480px){.rhythm-body{padding-inline:14px}.mood-choice{font-size:11px;padding:9px 2px}.mood-calendar{gap:4px}.mood-day{min-height:54px;font-size:11px}.mood-day small{font-size:9px}.rhythm-toolbar form{min-width:100%}.rhythm-quick-row .button{padding-inline:8px}}
+
+
+/* OneByOne 1.4 — Compass */
+.compass-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:18px 0 26px;align-items:start}
+.compass-body{padding:14px 22px 22px;min-width:0;overflow-wrap:anywhere}
+.compass-intro,.cost-panel,.calendar-panel,.compass-archive{margin-bottom:22px}
+.compass-body>h2,.compass-body>h3{margin:0 0 10px}
+.compass-body>p{margin:10px 0}
+.compass-body>strong{font-size:18px}
+.compass-goal .panel-heading,.compass-project .panel-heading{border-bottom:1px solid var(--line)}
+.compass-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:15px}
+.compass-progress{height:6px;background:var(--surface-3);overflow:hidden;border-radius:6px;margin-top:16px}
+.compass-progress i{height:100%;display:block;background:var(--accent)}
+.compass-section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:26px;flex-wrap:wrap}
+.compass-empty{grid-column:1/-1;color:var(--muted);padding:16px 0}
+.compass-task{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:right;width:100%;padding:12px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere;font-size:14px}
+.compass-task span{color:var(--muted);font-size:11px;flex-shrink:0}
+.compass-all,.compass-archive{margin-top:14px}
+.compass-all summary,.compass-archive summary,.day-more>summary{cursor:pointer;padding:12px 0;color:var(--muted);font-size:14px}
+.compass-archive>summary,.day-more>summary{padding:15px 22px}
+.compass-archive .button{margin:4px}
+.compass-link{display:block;padding:24px;min-height:160px;text-decoration:none}
+.compass-link:hover{border-color:var(--accent)}
+.compass-link h2{font-size:21px}
+.compass-link p{margin:10px 0 14px;color:var(--muted)}
+.compass-link .text-link{font-size:13px}
+.calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;padding:16px}
+.calendar-weekday{text-align:center;font-size:11px;color:var(--muted);padding:8px 0;overflow-wrap:anywhere}
+.calendar-day,.calendar-blank{min-height:100px;min-width:0}
+.calendar-day{display:flex;flex-direction:column;align-items:flex-start;gap:5px;padding:10px;background:var(--bg);border:1px solid var(--line);border-radius:8px;text-align:right;overflow-wrap:anywhere}
+.calendar-day:hover,.calendar-day.current{border-color:var(--accent)}
+.calendar-day.current{background:var(--accent-soft)}
+.calendar-day>strong{font-size:20px}
+.calendar-day>span,.calendar-day>small{font-size:11px;color:var(--muted);line-height:1.5}
+.report-range{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.report-project{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding:12px 0}
+.report-project>span:last-child{color:var(--muted);font-size:12px}
+.rhythm-comparison{overflow:auto;padding:0 20px}
+.rhythm-comparison table{width:100%;min-width:550px;border-collapse:collapse;text-align:right;font-size:13px}
+.rhythm-comparison td,.rhythm-comparison th{padding:12px;border-bottom:1px solid var(--line);white-space:nowrap}
+.rhythm-comparison th{color:var(--muted);font-weight:500}
+.cost-values{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:24px 0}
+.cost-values>div{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:16px;min-width:0}
+.cost-values span,.cost-values strong{display:block}
+.cost-values span{font-size:12px;color:var(--muted)}
+.cost-values strong{font-size:20px;color:var(--accent-light);margin-top:7px;overflow-wrap:anywhere}
+.day-more{margin-bottom:22px}
+.day-more .rhythm-quick{border:0;margin:0;border-top:1px solid var(--line);border-radius:0}
+.step-line{display:flex;justify-content:space-between;gap:12px;align-items:center;border-bottom:1px solid var(--line);padding:8px 0}
+.step-line label{display:flex!important;gap:8px;align-items:center;margin:0!important;min-width:0;overflow-wrap:anywhere}
+.step-line .step-remove{font-size:11px;color:var(--muted);flex-shrink:0}
+.upcoming-notice{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+@media(max-width:720px){.compass-grid{grid-template-columns:minmax(0,1fr);gap:12px}.compass-body{padding-inline:16px}.calendar-grid{gap:3px;padding:8px}.calendar-weekday{font-size:9px}.calendar-day{min-height:70px;padding:5px}.calendar-day>strong{font-size:15px}.calendar-day>span,.calendar-day>small{font-size:9px}.calendar-day>small{display:none}.cost-values{grid-template-columns:minmax(0,1fr);gap:8px}.cost-values>div{padding:12px;display:flex;justify-content:space-between;align-items:center;gap:12px}.cost-values strong{font-size:17px;margin:0}.compass-link{min-height:130px;padding:18px}}

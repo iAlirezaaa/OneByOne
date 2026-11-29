@@ -15,13 +15,13 @@ export function dateLabel(value, options = {}) { return new Intl.DateTimeFormat(
 export function timeToMinutes(value) { if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(value || '')) return null; const [h,m] = value.split(':').map(Number); return h*60+m; }
 export function minutesToTime(value) { const n = Math.max(0, Math.min(1439, Math.floor(value))); return `${String(Math.floor(n/60)).padStart(2,'0')}:${String(n%60).padStart(2,'0')}`; }
 export function durationLabel(minutes) { const n = Math.max(0, Math.round(minutes)); return n >= 60 ? `${fa(Math.floor(n/60))} ساعت${n%60 ? ` و ${fa(n%60)} دقیقه` : ''}` : `${fa(n)} دقیقه`; }
-export function defaults() { return {schema:SCHEMA,tasks:[],habits:[],moods:{},sessions:[],reviews:{},dailyNotes:{},dailyCapacity:{},settings:{capacity:360,buffer:20,startTime:'09:00',endTime:'18:00',weekStart:6,theme:'dark',focusMinutes:25,breakMinutes:5,name:''},timer:null,onboarded:false}; }
+export function defaults() { return {schema:SCHEMA,tasks:[],goals:[],projects:[],routines:[],sleep:{},habits:[],moods:{},sessions:[],reviews:{},dailyNotes:{},dailyCapacity:{},settings:{capacity:360,buffer:20,startTime:'09:00',endTime:'18:00',weekStart:6,theme:'dark',focusMinutes:25,breakMinutes:5,name:''},timer:null,onboarded:false}; }
 function cleanString(value, max = 1000) { return typeof value === 'string' ? value.slice(0,max) : ''; }
 function bounded(value, min, max, fallback) { const num = Number(normalizeDigits(value)); return Number.isFinite(num) ? Math.max(min,Math.min(max,Math.round(num))) : fallback; }
 export function cleanTask(raw) {
   if (!raw || typeof raw !== 'object' || !cleanString(raw.title,180).trim()) return null;
   const date = validDate(raw.date) ? raw.date : '';
-  return {id:cleanString(raw.id,80)||uid(),title:cleanString(raw.title,180).trim(),date,start:timeToMinutes(raw.start)!==null ? raw.start:'',estimate:bounded(raw.estimate,5,720,30),actual:bounded(raw.actual,0,100000,0),priority:PRIORITIES.includes(raw.priority)?raw.priority:'normal',energy:ENERGY.includes(raw.energy)?raw.energy:'medium',urgent:raw.urgent === true,done:raw.done===true,project:cleanString(raw.project,60),trigger:cleanString(raw.trigger,250),next:cleanString(raw.next,250),notes:cleanString(raw.notes,1500),createdAt:cleanString(raw.createdAt,40)||new Date().toISOString(),completedAt:cleanString(raw.completedAt,40)};
+  return {id:cleanString(raw.id,80)||uid(),title:cleanString(raw.title,180).trim(),date,start:timeToMinutes(raw.start)!==null ? raw.start:'',estimate:bounded(raw.estimate,5,720,30),actual:bounded(raw.actual,0,100000,0),priority:PRIORITIES.includes(raw.priority)?raw.priority:'normal',energy:ENERGY.includes(raw.energy)?raw.energy:'medium',urgent:raw.urgent === true,done:raw.done===true,project:cleanString(raw.project,60),projectId:cleanString(raw.projectId,80),routineId:cleanString(raw.routineId,80),routineDate:validDate(raw.routineDate)?raw.routineDate:'',steps:cleanSteps(raw.steps),trigger:cleanString(raw.trigger,250),next:cleanString(raw.next,250),notes:cleanString(raw.notes,1500),createdAt:cleanString(raw.createdAt,40)||new Date().toISOString(),completedAt:cleanString(raw.completedAt,40)};
 }
 export function cleanHabit(raw){
  if(!raw||typeof raw!=='object'||!cleanString(raw.title,100).trim())return null;
@@ -44,15 +44,50 @@ export function normalizeMoodLog(raw){
  if(raw&&typeof raw==='object')for(const [date,entry] of Object.entries(raw)){if(validDate(date)){const m=cleanMood(entry);if(m)log[date]=m;}}
  return log;
 }
+export function cleanGoal(raw){
+ if(!raw||typeof raw!=='object'||!cleanString(raw.title,120).trim())return null;
+ return {id:cleanString(raw.id,80)||uid(),title:cleanString(raw.title,120).trim(),why:cleanString(raw.why,800),outcome:cleanString(raw.outcome,500),horizon:['year','quarter','month','long'].includes(raw.horizon)?raw.horizon:'year',due:validDate(raw.due)?raw.due:'',status:['active','done','archived'].includes(raw.status)?raw.status:'active'};
+}
+
+export function cleanProject(raw){
+ if(!raw||typeof raw!=='object'||!cleanString(raw.title,60).trim())return null;
+ return {id:cleanString(raw.id,80)||uid(),title:cleanString(raw.title,60).trim(),goalId:cleanString(raw.goalId,80),outcome:cleanString(raw.outcome,500),due:validDate(raw.due)?raw.due:'',status:['active','done','archived'].includes(raw.status)?raw.status:'active'};
+}
+
+export function cleanSteps(raw){
+ if(!Array.isArray(raw))return [];
+ return [...new Map(raw.filter(x=>x&&typeof x==='object'&&cleanString(x.title,200).trim()).map(x=>({id:cleanString(x.id,80)||uid(),title:cleanString(x.title,200).trim(),done:x.done===true})).map(x=>[x.id,x])).values()];
+}
+
+export function cleanRoutine(raw){
+ if(!raw||typeof raw!=='object'||!cleanString(raw.title,180).trim()||!validDate(raw.startDate))return null;
+ const endDate=validDate(raw.endDate)&&raw.endDate>=raw.startDate?raw.endDate:'';
+ const start=timeToMinutes(raw.start)!==null?raw.start:'';
+ const estimate=bounded(raw.estimate,5,720,30);
+ return {id:cleanString(raw.id,80)||uid(),title:cleanString(raw.title,180).trim(),startDate:raw.startDate,endDate,cadence:['daily','weekly','monthly'].includes(raw.cadence)?raw.cadence:'weekly',start:start&&timeToMinutes(start)+estimate<=1440?start:'',estimate,projectId:cleanString(raw.projectId,80),project:cleanString(raw.project,60),next:cleanString(raw.next,250),active:raw.active!==false,through:validDate(raw.through)&&raw.through>=raw.startDate?raw.through:''};
+}
+
+export function cleanSleep(raw){
+ if(!raw||typeof raw!=='object'||!Number.isFinite(raw.minutes)||raw.minutes<0||raw.minutes>1440)return null;
+ return {minutes:Math.round(raw.minutes),quality:[1,2,3,4,5].includes(raw.quality)?raw.quality:0,note:cleanString(raw.note,500)};
+}
+
+export function cleanDateLog(raw,cleaner){
+ const result={};
+ if(raw&&typeof raw==='object')for(const [d,v] of Object.entries(raw)){if(validDate(d)){const item=cleaner(v);if(item)result[d]=item;}}
+ return result;
+}
 export function normalizeState(raw, strict = false) {
   if (!raw || typeof raw !== 'object' || (strict && (raw.schema!==SCHEMA || !Array.isArray(raw.tasks)))) throw new Error('این فایل، پشتیبان معتبر OneByOne نیست.');
   const state = defaults(); const s = raw.settings || {};
-  state.tasks = [...new Map((Array.isArray(raw.tasks)?raw.tasks:[]).slice(0,10000).map(cleanTask).filter(Boolean).map(t=>[t.id,t])).values()];
+  state.tasks = [...new Map((Array.isArray(raw.tasks)?raw.tasks:[]).map(cleanTask).filter(Boolean).map(t=>[t.id,t])).values()];
   state.settings = {capacity:bounded(s.capacity,30,1440,360),buffer:bounded(s.buffer,0,80,20),startTime:timeToMinutes(s.startTime)!==null?s.startTime:'09:00',endTime:timeToMinutes(s.endTime)!==null?s.endTime:'18:00',weekStart:[0,1,6].includes(s.weekStart)?s.weekStart:6,theme:s.theme==='light'?'light':'dark',focusMinutes:bounded(s.focusMinutes,1,180,25),breakMinutes:bounded(s.breakMinutes,1,60,5),name:cleanString(s.name,40)};
   if(timeToMinutes(state.settings.endTime)<=timeToMinutes(state.settings.startTime)) {state.settings.startTime='09:00';state.settings.endTime='18:00';}
   state.habits = [...new Map((Array.isArray(raw.habits)?raw.habits:[]).map(cleanHabit).filter(Boolean).map(h=>[h.id,h])).values()];
   state.moods=normalizeMoodLog(raw.moods);
-  state.sessions=(Array.isArray(raw.sessions)?raw.sessions:[]).slice(-10000).filter(s=>s&&typeof s.id==='string'&&validDate(s.date)).map(s=>({id:cleanString(s.id,80),taskId:cleanString(s.taskId,80),date:s.date,minutes:bounded(s.minutes,0,180,0),at:cleanString(s.at,40)}));
+  for(const [key,cleaner] of [['goals',cleanGoal],['projects',cleanProject],['routines',cleanRoutine]])state[key]=[...new Map((Array.isArray(raw[key])?raw[key]:[]).map(cleaner).filter(Boolean).map(x=>[x.id,x])).values()];
+  state.sleep=cleanDateLog(raw.sleep,cleanSleep);
+  state.sessions=(Array.isArray(raw.sessions)?raw.sessions:[]).filter(s=>s&&typeof s.id==='string'&&validDate(s.date)).map(s=>({id:cleanString(s.id,80),taskId:cleanString(s.taskId,80),date:s.date,minutes:bounded(s.minutes,0,180,0),at:cleanString(s.at,40)}));
   for(const key of ['reviews','dailyNotes']) for(const [date,obj] of Object.entries(raw[key]||{}).slice(-2000)) if(validDate(date)&&obj&&typeof obj==='object') {state[key][date]={}; for(const [field,val] of Object.entries(obj).slice(0,10)) if(/^[a-zA-Z]+$/.test(field)) state[key][date][field]=cleanString(val,3000);}
   for(const [date,n] of Object.entries(raw.dailyCapacity||{}).slice(-2000)) if(validDate(date)) state.dailyCapacity[date]=bounded(n,0,1440,360);
   const t=raw.timer;
@@ -95,7 +130,7 @@ export function finishTimer(state, now=Date.now()) {
 }
 export function exportMarkdown(state,date,week=false) {
   const dates=week?weekDates(date,state.settings.weekStart):[date];let lines=[`# OneByOne | ${week?'برنامهٔ هفته':'برنامهٔ روز'}`, '', '> یکی‌یکی، با هادس.', ''];
-  for(const day of dates) {const m=dailyMetrics(state,day);lines.push(`## ${dateLabel(day)} (${day})`, `ظرفیت برنامه: ${m.capacity} دقیقه | برنامه‌ریزی: ${m.planned} دقیقه`, '');for(const t of m.tasks) lines.push(`- [${t.done?'x':' '}] ${t.title.replace(/[\r\n]/g,' ')}${t.start?` | ${t.start}`:''} | ${t.estimate} دقیقه`,...(t.next?[`  - قدم بعدی: ${t.next.replace(/[\r\n]/g,' ')}`]:[]),...(t.trigger?[`  - اگر ${t.trigger.replace(/[\r\n]/g,' ')}، آنگاه ${t.next||t.title}`]:[]));lines.push('');}
+  for(const day of dates) {const m=dailyMetrics(state,day);lines.push(`## ${dateLabel(day)} (${day})`, `ظرفیت برنامه: ${m.capacity} دقیقه | برنامه‌ریزی: ${m.planned} دقیقه`, '');for(const t of m.tasks) lines.push(`- [${t.done?'x':' '}] ${t.title.replace(/[\r\n]/g,' ')}${t.start?` | ${t.start}`:''} | ${t.estimate} دقیقه`,...(t.next?[`  - قدم بعدی: ${t.next.replace(/[\r\n]/g,' ')}`]:[]),...(t.trigger?[`  - اگر ${t.trigger.replace(/[\r\n]/g,' ')}، آنگاه ${t.next||t.title}`]:[]),...(t.steps||[]).map(step=>`  - [${step.done?'x':' '}] ${step.title.replace(/[\r\n]/g,' ')}`));lines.push('');}
   const review=state.reviews[weekStart(date,state.settings.weekStart)];if(week&&review)lines.push('## مرور هفته',...Object.entries(review).map(([key,v])=>`${({wins:'چه پیش رفت؟',friction:'چه مانعی داشتم؟',learn:'چه یاد گرفتم؟',next:'هفتهٔ بعد چه تغییری می‌دهم؟',outcome:'نتیجهٔ هفته'}[key]||key)}\n${v}\n`));
   return lines.join('\n');
 }
