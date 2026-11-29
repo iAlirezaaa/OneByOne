@@ -60,3 +60,30 @@
 .draft-actions{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin-top:24px}
 @media(max-width:950px){.draft-layout{grid-template-columns:1fr}}
 @media(max-width:480px){.draft-controls,.draft-preview{padding:16px}.draft-actions .button{width:100%;white-space:normal}.draft-kpis{gap:6px}.draft-task{grid-template-columns:52px minmax(0,1fr)}}
+
+
+/* OneByOne 1.2 / Clarity */
+.nav-extras{margin:10px 0 12px;flex-shrink:0}
+.nav-extras>summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;padding:10px 13px;color:var(--muted);font-size:13px;border-block:1px solid var(--line)}
+.nav-extras>summary::-webkit-details-marker{display:none}
+.nav-extras>summary span{font-size:18px;line-height:1;transition:transform .15s}
+.nav-extras[open]>summary span{transform:rotate(45deg)}
+.nav-extras>nav{padding-top:8px}
+.guide-inputs{display:grid;gap:12px;padding:0 22px 18px}
+.guide-inputs>div{display:flex;gap:8px 12px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.guide-inputs .segmented{flex-wrap:wrap}
+.guide-inputs .segmented button{font-size:12px}
+.guide-reason{border-inline-start:2px solid var(--line);padding-inline-start:10px;font-size:12px!important;color:var(--muted)}
+.guide-card .next-step-bottom{flex-wrap:wrap}
+.quick-day-form{display:flex;gap:8px;padding:0 22px 14px;align-items:center}
+.quick-day-form input{flex:1;min-width:0;min-height:40px}
+.day-close-line{display:flex;align-items:center;flex-wrap:wrap;gap:12px;padding:14px 0 0}
+.carry-list{display:grid;gap:0;margin:14px 0;max-height:260px;overflow:auto}
+.carry-item{display:flex!important;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);margin:0!important;cursor:pointer}
+.carry-item span{min-width:0;overflow-wrap:anywhere}
+.carry-item strong,.carry-item small{display:block}
+.carry-item small{font-size:12px;color:var(--muted)}
+.carry-preview{padding:14px;border:1px solid var(--line);background:var(--surface-2);border-radius:8px;font-size:13px}
+.task-start-details,.task-advanced{margin:12px 0}
+.task-advanced .extra-fields>label{margin-top:12px}
+@media(max-width:480px){.guide-inputs,.quick-day-form{padding-inline:14px}.guide-inputs>div{display:grid;justify-content:stretch}.guide-inputs .segmented{width:100%}.guide-inputs .segmented button{flex:1;white-space:normal;min-height:36px}.guide-card .next-step-bottom .button{width:100%}.day-close-line .button{white-space:normal;width:100%}}
