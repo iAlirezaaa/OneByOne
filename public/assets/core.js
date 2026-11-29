@@ -1,0 +1,86 @@
+export const SCHEMA = 1;
+export const STORAGE_KEY = 'hades.onebyone.v1';
+export const PRIORITIES = ['important', 'normal', 'low'];
+export const ENERGY = ['high', 'medium', 'low'];
+export const fa = value => Number(value || 0).toLocaleString('fa-IR');
+export const uid = () => globalThis.crypto?.randomUUID?.() || `id-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+export const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+export const normalizeDigits = value => String(value).replace(/[۰-۹٠-٩]/g, c => String('۰۱۲۳۴۵۶۷۸۹'.includes(c) ? '۰۱۲۳۴۵۶۷۸۹'.indexOf(c) : '٠١٢٣٤٥٦٧٨٩'.indexOf(c)));
+export function localDate(date = new Date()) { return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`; }
+export function validDate(value) { if (!/^\d{4}-\d{2}-\d{2}$/.test(value || '')) return false; const d = new Date(value + 'T12:00:00'); return !isNaN(d) && localDate(d) === value; }
+export function shiftDate(value, days) { const d = new Date(value + 'T12:00:00'); d.setDate(d.getDate() + days); return localDate(d); }
+export function weekStart(value, startDay = 6) { const weekday = new Date(value + 'T12:00:00').getDay(); return shiftDate(value, -((weekday - startDay + 7) % 7)); }
+export function weekDates(value, startDay = 6) { const start = weekStart(value, startDay); return Array.from({length:7}, (_,i) => shiftDate(start,i)); }
+export function dateLabel(value, options = {}) { return new Intl.DateTimeFormat('fa-IR', { weekday:'long', month:'long', day:'numeric', ...options }).format(new Date(value+'T12:00:00')); }
+export function timeToMinutes(value) { if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(value || '')) return null; const [h,m] = value.split(':').map(Number); return h*60+m; }
+export function minutesToTime(value) { const n = Math.max(0, Math.min(1439, Math.floor(value))); return `${String(Math.floor(n/60)).padStart(2,'0')}:${String(n%60).padStart(2,'0')}`; }
+export function durationLabel(minutes) { const n = Math.max(0, Math.round(minutes)); return n >= 60 ? `${fa(Math.floor(n/60))} ساعت${n%60 ? ` و ${fa(n%60)} دقیقه` : ''}` : `${fa(n)} دقیقه`; }
+export function defaults() { return {schema:SCHEMA,tasks:[],habits:[],sessions:[],reviews:{},dailyNotes:{},dailyCapacity:{},settings:{capacity:360,buffer:20,startTime:'09:00',endTime:'18:00',weekStart:6,theme:'dark',focusMinutes:25,breakMinutes:5,name:''},timer:null,onboarded:false}; }
+function cleanString(value, max = 1000) { return typeof value === 'string' ? value.slice(0,max) : ''; }
+function bounded(value, min, max, fallback) { const num = Number(normalizeDigits(value)); return Number.isFinite(num) ? Math.max(min,Math.min(max,Math.round(num))) : fallback; }
+export function cleanTask(raw) {
+  if (!raw || typeof raw !== 'object' || !cleanString(raw.title,180).trim()) return null;
+  const date = validDate(raw.date) ? raw.date : '';
+  return {id:cleanString(raw.id,80)||uid(),title:cleanString(raw.title,180).trim(),date,start:timeToMinutes(raw.start)!==null ? raw.start:'',estimate:bounded(raw.estimate,5,720,30),actual:bounded(raw.actual,0,100000,0),priority:PRIORITIES.includes(raw.priority)?raw.priority:'normal',energy:ENERGY.includes(raw.energy)?raw.energy:'medium',urgent:raw.urgent === true,done:raw.done===true,project:cleanString(raw.project,60),trigger:cleanString(raw.trigger,250),next:cleanString(raw.next,250),notes:cleanString(raw.notes,1500),createdAt:cleanString(raw.createdAt,40)||new Date().toISOString(),completedAt:cleanString(raw.completedAt,40)};
+}
+export function normalizeState(raw, strict = false) {
+  if (!raw || typeof raw !== 'object' || (strict && (raw.schema!==SCHEMA || !Array.isArray(raw.tasks)))) throw new Error('این فایل، پشتیبان معتبر OneByOne نیست.');
+  const state = defaults(); const s = raw.settings || {};
+  state.tasks = [...new Map((Array.isArray(raw.tasks)?raw.tasks:[]).slice(0,10000).map(cleanTask).filter(Boolean).map(t=>[t.id,t])).values()];
+  state.settings = {capacity:bounded(s.capacity,30,1440,360),buffer:bounded(s.buffer,0,80,20),startTime:timeToMinutes(s.startTime)!==null?s.startTime:'09:00',endTime:timeToMinutes(s.endTime)!==null?s.endTime:'18:00',weekStart:[0,1,6].includes(s.weekStart)?s.weekStart:6,theme:s.theme==='light'?'light':'dark',focusMinutes:bounded(s.focusMinutes,1,180,25),breakMinutes:bounded(s.breakMinutes,1,60,5),name:cleanString(s.name,40)};
+  if(timeToMinutes(state.settings.endTime)<=timeToMinutes(state.settings.startTime)) {state.settings.startTime='09:00';state.settings.endTime='18:00';}
+  state.habits = (Array.isArray(raw.habits)?raw.habits:[]).slice(0,100).filter(h=>h&&cleanString(h.title,100).trim()).map(h=>({id:cleanString(h.id,80)||uid(),title:cleanString(h.title,100),cue:cleanString(h.cue,200),target:bounded(h.target,1,7,5),dates:[...new Set((Array.isArray(h.dates)?h.dates:[]).filter(validDate))].slice(0,10000)}));
+  state.sessions=(Array.isArray(raw.sessions)?raw.sessions:[]).slice(-10000).filter(s=>s&&typeof s.id==='string'&&validDate(s.date)).map(s=>({id:cleanString(s.id,80),taskId:cleanString(s.taskId,80),date:s.date,minutes:bounded(s.minutes,0,180,0),at:cleanString(s.at,40)}));
+  for(const key of ['reviews','dailyNotes']) for(const [date,obj] of Object.entries(raw[key]||{}).slice(-2000)) if(validDate(date)&&obj&&typeof obj==='object') {state[key][date]={}; for(const [field,val] of Object.entries(obj).slice(0,10)) if(/^[a-zA-Z]+$/.test(field)) state[key][date][field]=cleanString(val,3000);}
+  for(const [date,n] of Object.entries(raw.dailyCapacity||{}).slice(-2000)) if(validDate(date)) state.dailyCapacity[date]=bounded(n,0,1440,360);
+  const t=raw.timer;
+  if(t&&typeof t==='object'&&['focus','break'].includes(t.mode)&&typeof t.id==='string') {const total=bounded(t.total,60,10800,1500);state.timer={id:cleanString(t.id,80),mode:t.mode,total,remaining:bounded(t.remaining,0,total,total),deadline:typeof t.deadline==='number'&&Number.isFinite(t.deadline)?t.deadline:null,taskId:cleanString(t.taskId,80),startedAt:cleanString(t.startedAt,40)||new Date().toISOString()};}
+  state.onboarded=raw.onboarded===true;
+  return state;
+}
+export function dailyMetrics(state, date) {
+  const tasks=state.tasks.filter(t=>t.date===date); const available=state.dailyCapacity[date]??state.settings.capacity;
+  const capacity=Math.floor(available*(1-state.settings.buffer/100));
+  const planned=tasks.reduce((s,t)=>s+t.estimate,0); const done=tasks.filter(t=>t.done).length;
+  return {tasks,available,capacity,planned,done,total:tasks.length,remaining:capacity-planned,actual:tasks.reduce((s,t)=>s+t.actual,0),focus:state.sessions.filter(s=>s.date===date).reduce((a,s)=>a+s.minutes,0),percent:tasks.length?Math.round(done/tasks.length*100):0};
+}
+export function overlaps(tasks) {
+  const scheduled=tasks.filter(t=>t.start&&t.date).sort((a,b)=>timeToMinutes(a.start)-timeToMinutes(b.start)); const ids=new Set();
+  for(let i=0;i<scheduled.length;i++) for(let j=i+1;j<scheduled.length;j++) if(scheduled[i].date===scheduled[j].date&&timeToMinutes(scheduled[j].start)<timeToMinutes(scheduled[i].start)+scheduled[i].estimate) {ids.add(scheduled[i].id);ids.add(scheduled[j].id);}
+  return ids;
+}
+export function autoSchedule(state,date) {
+  const tasks=state.tasks.map(t=>({...t})); const day=tasks.filter(t=>t.date===date); const start=timeToMinutes(state.settings.startTime), end=timeToMinutes(state.settings.endTime);
+  const occupied=day.filter(t=>t.start).map(t=>[timeToMinutes(t.start),timeToMinutes(t.start)+t.estimate]).sort((a,b)=>a[0]-b[0]);
+  const capacity=dailyMetrics(state,date).capacity; let reserved=day.filter(t=>t.start||t.done).reduce((n,t)=>n+t.estimate,0);
+  let count=0; const skipped=[];
+  const candidates=day.filter(t=>!t.done&&!t.start).sort((a,b)=>PRIORITIES.indexOf(a.priority)-PRIORITIES.indexOf(b.priority)||Number(b.urgent)-Number(a.urgent));
+  for(const task of candidates) {
+    if(reserved+task.estimate>capacity){skipped.push(task.id);continue;}
+    let cursor=start;
+    for(const [a,b] of occupied) {if(cursor+task.estimate<=a)break;if(cursor<b)cursor=b;}
+    if(cursor+task.estimate>end){skipped.push(task.id);continue;}
+    task.start=minutesToTime(cursor); occupied.push([cursor,cursor+task.estimate]);occupied.sort((a,b)=>a[0]-b[0]);reserved+=task.estimate;count++;
+  }
+  return {tasks,count,skipped};
+}
+export function timerRemaining(timer, now=Date.now()) { return timer ? Math.max(0,Math.ceil(timer.deadline===null?timer.remaining:(timer.deadline-now)/1000)) : 0; }
+export function finishTimer(state, now=Date.now()) {
+  const t=state.timer;if(!t)return state;
+  const left=timerRemaining(t,now);const minutes=Math.max(0,Math.round((t.total-left)/60));
+  if(t.mode==='focus'&&minutes>0&&!state.sessions.some(s=>s.id===t.id)) {state.sessions.push({id:t.id,taskId:t.taskId,date:localDate(new Date(now)),minutes,at:new Date(now).toISOString()});const task=state.tasks.find(x=>x.id===t.taskId);if(task)task.actual+=minutes;}
+  state.timer=null;return state;
+}
+export function exportMarkdown(state,date,week=false) {
+  const dates=week?weekDates(date,state.settings.weekStart):[date];let lines=[`# OneByOne | ${week?'برنامهٔ هفته':'برنامهٔ روز'}`, '', '> یکی‌یکی، با هادس.', ''];
+  for(const day of dates) {const m=dailyMetrics(state,day);lines.push(`## ${dateLabel(day)} (${day})`, `ظرفیت برنامه: ${m.capacity} دقیقه | برنامه‌ریزی: ${m.planned} دقیقه`, '');for(const t of m.tasks) lines.push(`- [${t.done?'x':' '}] ${t.title.replace(/[\r\n]/g,' ')}${t.start?` | ${t.start}`:''} | ${t.estimate} دقیقه`,...(t.next?[`  - قدم بعدی: ${t.next.replace(/[\r\n]/g,' ')}`]:[]),...(t.trigger?[`  - اگر ${t.trigger.replace(/[\r\n]/g,' ')}، آنگاه ${t.next||t.title}`]:[]));lines.push('');}
+  const review=state.reviews[weekStart(date,state.settings.weekStart)];if(week&&review)lines.push('## مرور هفته',...Object.entries(review).map(([key,v])=>`${({wins:'چه پیش رفت؟',friction:'چه مانعی داشتم؟',learn:'چه یاد گرفتم؟',next:'هفتهٔ بعد چه تغییری می‌دهم؟',outcome:'نتیجهٔ هفته'}[key]||key)}\n${v}\n`));
+  return lines.join('\n');
+}
+export function exportCSV(tasks) {const cell=x=>{let s=String(x??'');if(/^[\t\r\n]|^\s*[=+@\-＝＋－＠]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';};return '\ufeff'+[['کار','تاریخ','شروع','برآورد دقیقه','واقعی دقیقه','اولویت','وضعیت','پروژه','نشانه','گام بعدی'],...tasks.map(t=>[t.title,t.date,t.start,t.estimate,t.actual,t.priority,t.done?'انجام شد':'باز',t.project,t.trigger,t.next])].map(row=>row.map(cell).join(',')).join('\r\n');}
+function icsEscape(s) { return String(s).replace(/\\/g,'\\\\').replace(/\r\n|\r|\n/g,'\\n').replace(/;/g,'\\;').replace(/,/g,'\\,'); }
+export function exportICS(tasks) {
+  let lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Hades//OneByOne//FA','CALSCALE:GREGORIAN','METHOD:PUBLISH'];
+  for(const t of tasks.filter(t=>t.date&&t.start&&!t.done)) {const start=new Date(`${t.date}T${t.start}:00`),end=new Date(start.getTime()+t.estimate*60000);const fmt=d=>localDate(d).replaceAll('-','')+'T'+`${String(d.getHours()).padStart(2,'0')}${String(d.getMinutes()).padStart(2,'0')}00`;const safeId=encodeURIComponent(t.id);lines.push('BEGIN:VEVENT',`UID:${safeId}@onebyone.hades`,`DTSTAMP:${new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'')}`,`DTSTART:${fmt(start)}`,`DTEND:${fmt(end)}`,`SUMMARY:${icsEscape(t.title)}`,`DESCRIPTION:${icsEscape([t.next,t.trigger?`اگر ${t.trigger}`:''].filter(Boolean).join('\n'))}`,'END:VEVENT');}
+  lines.push('END:VCALENDAR');return lines.map(line=>{let parts=[],piece='',bytes=0;for(const ch of line){const n=new TextEncoder().encode(ch).length;if(bytes+n>73){parts.push(piece);piece=' ';bytes=1;}piece+=ch;bytes+=n;}parts.push(piece);return parts.join('\r\n');}).join('\r\n')+'\r\n';
+}

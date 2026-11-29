@@ -1,0 +1,13 @@
+{
+  "id": "./",
+  "name": "OneByOne | یکی‌یکی، با هادس",
+  "short_name": "OneByOne",
+  "lang": "fa",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#151616",
+  "theme_color": "#151616",
+  "icons": [{ "src": "assets/app-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

@@ -1,0 +1,8 @@
+dist/
+node_modules/
+.DS_Store
+*.log
+.openai/preview.json
+outputs/
+tmp/
+public/qa-mobile.html

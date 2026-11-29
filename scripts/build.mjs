@@ -1,0 +1,11 @@
+import { cp, mkdir, rm, readFile, writeFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+await rm(path.join(root, 'dist'), { recursive: true, force: true });
+await mkdir(path.join(root, 'dist'), { recursive: true });
+await cp(path.join(root, 'public'), path.join(root, 'dist'), { recursive: true });
+const manifest = JSON.parse(await readFile(path.join(root, 'public/manifest.webmanifest'), 'utf8'));
+if (manifest.start_url !== './') throw new Error('PWA must work under a repository subpath.');
+await writeFile(path.join(root, 'dist/.nojekyll'), '');
+console.log('Built OneByOne in dist/ — no network dependencies.');

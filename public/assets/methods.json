@@ -1,0 +1,92 @@
+[
+  {
+    "id": "if-then",
+    "nameFa": "اگر… آنگاه…",
+    "subtitleFa": "برای شروع، نشانه تعیین کن",
+    "evidenceLabelFa": "فراتحلیل گسترده · ۲۰۲۴/۲۰۲۵",
+    "summaryFa": "نیت اجرایی، یک موقعیت مشخص را به یک عمل مشخص وصل می‌کند. مرور ۶۴۲ آزمون مستقل از کاربرد این نوع برنامه حمایت می‌کند؛ قالب شرطی و مرور ذهنی برنامه از اجزای مؤثر آن بودند.",
+    "stepsFa": ["یک نشانهٔ روشن انتخاب کن: زمان، مکان یا پایان یک کار.", "یک عمل کوچک و دقیق بنویس: اگر جلسه تمام شد، آنگاه پیش‌نویس را باز می‌کنم.", "جمله را یک بار مرور کن و کنار کار نگه دار."],
+    "cautionFa": "این شواهد دربارهٔ سازوکار برنامه‌ریزی است؛ نتیجهٔ هر فرد و هر کار یکسان نیست.",
+    "citations": [{"title":"The when and how of planning: Meta-analysis of the scope and components of implementation intentions in 642 tests","authors":"Paschal Sheeran, Olivia Listrom, Peter M. Gollwitzer","year":2025,"url":"https://www.tandfonline.com/doi/abs/10.1080/10463283.2024.2334563","doi":"10.1080/10463283.2024.2334563"}]
+  },
+  {
+    "id": "woop",
+    "nameFa": "از خواسته تا برنامه",
+    "subtitleFa": "خواسته، نتیجه، مانع، برنامه",
+    "evidenceLabelFa": "فراتحلیل · ۲۰۲۱",
+    "summaryFa": "در روش WOOP، نتیجهٔ مطلوب را به مانع واقعی و پاسخ عملی وصل می‌کنی. فراتحلیل MCII، که مبنای این روش است، بهبود کوچک تا متوسطی در رسیدن به هدف گزارش کرد.",
+    "stepsFa": ["یک خواستهٔ مهم و شدنی انتخاب کن و نتیجهٔ خوبش را تصور کن.", "مهم‌ترین مانع درونیِ قابل‌تغییر را مشخص کن؛ مثلاً تعلل برای شروع.", "برای برخورد با آن مانع، یک جملهٔ «اگر… آنگاه…» بساز."],
+    "cautionFa": "اثر گزارش‌شده با احتمال سوگیری انتشار همراه است. موانع بیرونی را به ضعف شخصی نسبت نده؛ برنامه را با واقعیت تطبیق بده.",
+    "citations": [{"title":"A Meta-Analysis of the Effects of Mental Contrasting With Implementation Intentions on Goal Attainment","authors":"Guoxia Wang, Yi Wang, Xiaosong Gai","year":2021,"url":"https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2021.565202/full","doi":"10.3389/fpsyg.2021.565202"},{"title":"Practice WOOP","authors":"WOOP my life / Gabriele Oettingen","year":null,"url":"https://woopmylife.org/en/practice","doi":null}]
+  },
+  {
+    "id": "weekly-review",
+    "nameFa": "مرور بدون سرزنش",
+    "subtitleFa": "از هفتهٔ گذشته یاد بگیر",
+    "evidenceLabelFa": "فراتحلیل آزمایش‌ها · ۲۰۱۶",
+    "summaryFa": "پایش پیشرفت می‌تواند به رسیدن به هدف کمک کند. مرور ۱۳۸ مطالعهٔ آزمایشی، اثر مثبت متوسطی گزارش کرد؛ ثبت مکتوب پیشرفت با اثر بیشتری همراه بود.",
+    "stepsFa": ["پیشرفت واقعی و کارهای ناتمام را ثبت کن.", "یک عامل کمک‌کننده و یک مانع را پیدا کن.", "برای هفتهٔ بعد یک تغییر مشخص انتخاب کن و کارهای باقی‌مانده را دوباره تصمیم‌گیری کن."],
+    "cautionFa": "پژوهش از پایش پیشرفت حمایت می‌کند؛ هفتگی‌بودن و فرم این مرور، انتخاب طراحی محصول است.",
+    "citations": [{"title":"Does monitoring goal progress promote goal attainment? A meta-analysis of the experimental evidence","authors":"Benjamin Harkin, Thomas L. Webb, Betty P. I. Chang, Andrew Prestwich, Mark Conner, Ian Kellar, Yael Benn, Paschal Sheeran","year":2016,"url":"https://pubmed.ncbi.nlm.nih.gov/26479070/","doi":"10.1037/bul0000025"}]
+  },
+  {
+    "id": "single-task",
+    "nameFa": "یک کار، یک بازه",
+    "subtitleFa": "برای برگشتن، یک نشانه بگذار",
+    "evidenceLabelFa": "پژوهش آزمایشی · ۲۰۰۹ و ۲۰۱۸",
+    "summaryFa": "بعد از جابه‌جایی بین کارها، بخشی از توجه ممکن است در کار قبلی بماند. پژوهش دربارهٔ وقفه‌ها نشان می‌دهد نوشتن برنامهٔ کوتاهِ بازگشت می‌تواند این مشکل را کمتر کند.",
+    "stepsFa": ["برای بازهٔ پیش رو فقط یک کار فعال انتخاب کن.", "فکرهای تازه و کارهای فرعی را در صندوق ورودی ثبت کن.", "پیش از توقف بنویس: تا کجا رسیدم و قدم بعدی چیست؟"],
+    "cautionFa": "طول ثابت و یکسانی برای همهٔ کارها اثبات نشده است؛ بازه را با ماهیت کار و نیاز خودت تنظیم کن.",
+    "citations": [{"title":"Why is it so hard to do my work? The challenge of attention residue when switching between work tasks","authors":"Sophie Leroy","year":2009,"url":"https://www.sciencedirect.com/science/article/pii/S0749597809000399","doi":"10.1016/j.obhdp.2009.04.002"},{"title":"Tasks Interrupted: How Anticipating Time Pressure on Resumption of an Interrupted Task Causes Attention Residue and Low Performance on Interrupting Tasks and How a Ready-to-Resume Plan Mitigates the Effects","authors":"Sophie Leroy, Theresa M. Glomb","year":2018,"url":"https://pubsonline.informs.org/doi/10.1287/orsc.2017.1184","doi":"10.1287/orsc.2017.1184"}]
+  },
+  {
+    "id": "breaks",
+    "nameFa": "استراحت با ریتم خودت",
+    "subtitleFa": "تایمر راهنماست، نه اجبار",
+    "evidenceLabelFa": "فراتحلیل ۲۰۲۲ · آزمایش ۲۰۲۵",
+    "summaryFa": "استراحت‌های کوتاه می‌توانند خستگی را کمتر و احساس سرزندگی را بیشتر کنند. در یک آزمایش ۲۰۲۵، پومودورو و Flowtime در تکمیل کار و بهره‌وری، برتری کلی بر استراحت خودتنظیم نشان ندادند.",
+    "stepsFa": ["یک بازهٔ تمرکز انتخاب کن؛ ۲۵ دقیقه فقط یک نقطهٔ شروع است.", "بین بازه‌ها برای استراحت جا بگذار و زمانش را تنظیم کن.", "بعد از چند نوبت، مدت‌ها را با تجربهٔ واقعی خودت اصلاح کن."],
+    "cautionFa": "الگوی ۲۵/۵ بهترین نسخهٔ علمی برای همه نیست. اثر استراحت بر عملکرد به نوع کار و شرایط بستگی دارد.",
+    "citations": [{"title":"Give me a break! A systematic review and meta-analysis on the efficacy of micro-breaks for increasing well-being and performance","authors":"Patricia Albulescu, Irina Macsinga, Andrei Rusu, Coralia Sulea, Alexandra Bodnaru, Bogdan Tudor Tulbure","year":2022,"url":"https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0272460","doi":"10.1371/journal.pone.0272460"},{"title":"Investigating the Effectiveness of Self-Regulated, Pomodoro, and Flowtime Break-Taking Techniques Among Students","authors":"Eva J. C. Smits, Niklas Wenzel, Anique de Bruin","year":2025,"url":"https://www.mdpi.com/2076-328X/15/7/861","doi":"10.3390/bs15070861"}]
+  },
+  {
+    "id": "calibration",
+    "nameFa": "برآورد با تجربه",
+    "subtitleFa": "واقعیت را به برنامه برگردان",
+    "evidenceLabelFa": "پژوهش آزمایشی دربارهٔ خطای برنامه‌ریزی",
+    "summaryFa": "آدم‌ها ممکن است زمان پایان کار خود را خوش‌بینانه تخمین بزنند. در پژوهش کلاسیک خطای برنامه‌ریزی، وصل‌کردن تخمین به تجربه‌های گذشته به کاهش این خطا کمک کرد.",
+    "stepsFa": ["پیش از شروع، مدت تقریبی کار را ثبت کن.", "بعد از پایان، مدت واقعی و دلیل اختلاف را بنویس.", "برای کار مشابه بعدی، زمان‌های واقعی گذشته و فضای خالی روز را در نظر بگیر."],
+    "cautionFa": "درصد ثابتِ زمان اضافه قانون علمی نیست؛ حاشیهٔ اطمینان را با شرایط و داده‌های خودت تنظیم کن.",
+    "citations": [{"title":"Exploring the Planning Fallacy: Why People Underestimate Their Task Completion Times","authors":"Roger Buehler, Dale Griffin, Michael Ross","year":1994,"url":"https://web.mit.edu/curhan/www/docs/Articles/biases/67_J_Personality_and_Social_Psychology_366%2C_1994.pdf","doi":"10.1037/0022-3514.67.3.366"}]
+  },
+  {
+    "id": "capture",
+    "nameFa": "ثبت کن، بعد تصمیم بگیر",
+    "subtitleFa": "صندوق ورودی و قدم بعدی",
+    "evidenceLabelFa": "چارچوب اجرایی · الهام از GTD",
+    "summaryFa": "در GTD، ثبت ورودی‌ها از تصمیم‌گیری دربارهٔ آن‌ها جدا می‌شود. برای هر مورد روشن می‌کنی که اقدام بعدی چیست و چه زمانی لازم است آن را مرور کنی.",
+    "stepsFa": ["کار و فکر تازه را سریع در صندوق ورودی بنویس.", "مشخص کن: اقدام دارد، منتظر دیگری است، مرجع است یا فعلاً کنار می‌رود.", "برای موارد قابل‌انجام، یک قدم بعدی روشن تعیین کن."],
+    "cautionFa": "این یک چارچوب سازمان‌دهی شناخته‌شده است؛ شهرت آن به معنی اثبات برتری کل سیستم بر همهٔ روش‌ها نیست.",
+    "citations": [{"title":"What is GTD?","authors":"David Allen Company","year":null,"url":"https://gettingthingsdone.com/what-is-gtd/","doi":null}]
+  },
+  {
+    "id": "priority-matrix",
+    "nameFa": "مهم یا فقط فوری؟",
+    "subtitleFa": "دو سؤال برای انتخاب کار",
+    "evidenceLabelFa": "چارچوب تصمیم‌گیری",
+    "summaryFa": "ماتریس اهمیت و فوریت، کارها را با دو پرسش مرتب می‌کند: این کار چقدر به هدف من کمک می‌کند و چقدر محدودیت زمانی دارد؟",
+    "stepsFa": ["اهمیت را بر اساس هدف و پیامد کار تعیین کن.", "فوریت را از مهلت واقعی تشخیص بده.", "برای کار مهم و غیرفوری زمان بگذار؛ دربارهٔ بقیه آگاهانه تصمیم بگیر."],
+    "cautionFa": "این ابزار برای شفاف‌کردن تصمیم است؛ چهار خانه و تعداد اولویت‌ها قانون علمی یا امتیاز قطعی ارزش کار نیستند.",
+    "citations": [{"title":"Manage Your Time and Energy Effectively","authors":"FranklinCovey","year":null,"url":"https://www.franklincovey.com/blog/manage-your-time-and-energy-effectively/","doi":null}]
+  },
+  {
+    "id": "capacity",
+    "nameFa": "روز جا دارد؛ بی‌نهایت نیست",
+    "subtitleFa": "برنامه‌ریزی در اندازهٔ ظرفیت",
+    "evidenceLabelFa": "طراحی کاربردی بر پایهٔ پژوهش",
+    "summaryFa": "مدیریت زمان با عملکرد و رضایت بیشتر از زندگی رابطه دارد، اما پژوهش‌ها یک قالب برتر برای همه معرفی نمی‌کنند. در OneByOne، حجم کار را با زمان واقعاً در دسترس می‌سنجی.",
+    "stepsFa": ["تعهدهای ثابت و زمان شخصی را اول در نظر بگیر.", "ظرفیت قابل‌استفاده و فضای آزاد را خودت تعیین کن.", "اگر زمان کارها از ظرفیت بیشتر شد، دامنه، روز انجام یا تعدادشان را تغییر بده."],
+    "cautionFa": "مرور ۲۰۲۶ شواهد اثر مداخله‌های مدیریت زمان بر بهزیستی در محیط کار را محدود و ناسازگار یافته است؛ این محصول خودش آزمون اثربخشی نشده است.",
+    "citations": [{"title":"Does time management work? A meta-analysis","authors":"Brad Aeon, Aïda Faber, Alexandra Panaccio","year":2021,"url":"https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0245066","doi":"10.1371/journal.pone.0245066"},{"title":"Do time management interventions support wellbeing in the workplace? A systematic review","authors":"Anna Navin Young, Zelda di Di Blasi, Sarah Foley, Aoife Bourke, Sophie Cronin, Aoife Dwyer, Jay Fitzgibbon","year":2026,"url":"https://research.ucc.ie/en/publications/do-time-management-interventions-support-wellbeing-in-the-workpla/","doi":"10.1111/aphw.70149"}]
+  }
+]
