@@ -11,18 +11,21 @@ function freeSlot(day,minutes,gap){
   return cursor+minutes<=day.end?cursor:null;
 }
 
-export function calibration(state,task){
-  const samples=state.tasks.filter(t=>t.done&&t.actual>0&&t.estimate>0);
-  const project=task.project.trim().toLocaleLowerCase();
-  const related=project?samples.filter(t=>t.project.trim().toLocaleLowerCase()===project):[];
-  const chosen=related.length>=3?related:samples.length>=5?samples:[];
-  if(!chosen.length)return {minutes:task.estimate,samples:0,factor:1,source:'none'};
-  const factor=Math.max(.75,Math.min(2,median(chosen.map(t=>t.actual/t.estimate))));
-  return {minutes:Math.max(5,Math.min(720,Math.round(task.estimate*factor/5)*5)),samples:chosen.length,factor,source:chosen===related?'project':'all'};
+function calibrationStats(state){
+ const all=[],byProject=new Map();
+ for(const t of state.tasks){if(!t.done||t.actual<=0||t.estimate<=0)continue;const ratio=t.actual/t.estimate;all.push(ratio);const project=t.project.trim().toLocaleLowerCase();if(project){if(!byProject.has(project))byProject.set(project,[]);byProject.get(project).push(ratio);}}
+ const summary=(v,source)=>({samples:v.length,factor:Math.max(.75,Math.min(2,median(v))),source});
+ return {all:all.length>=5?summary(all,'all'):null,projects:new Map([...byProject].filter(([,v])=>v.length>=3).map(([k,v])=>[k,summary(v,'project')]))};
+}
+
+export function calibration(state,task,stats=calibrationStats(state)){
+ const advice=stats.projects.get(task.project.trim().toLocaleLowerCase())||stats.all;
+ if(!advice)return {minutes:task.estimate,samples:0,factor:1,source:'none'};
+ return {...advice,minutes:Math.max(5,Math.min(720,Math.round(task.estimate*advice.factor/5)*5))};
 }
 
 export function weekDraft(state,date,options={},now=new Date()){
-  const today=localDate(now), earliest=Math.ceil((now.getHours()*60+now.getMinutes()+(now.getSeconds()?1:0))/5)*5;
+  const today=localDate(now), earliest=Math.ceil((now.getHours()*60+now.getMinutes()+(now.getSeconds()||now.getMilliseconds()?1:0))/5)*5;
   const gap=[0,5,10,15].includes(options.gap)?options.gap:5;
   const days=weekDates(date,state.settings.weekStart).filter(d=>d>=today).map(d=>{
     const metrics=dailyMetrics(state,d);
@@ -30,9 +33,9 @@ export function weekDraft(state,date,options={},now=new Date()){
   });
   const candidates=state.tasks.filter(t=>!t.done&&t.id!==state.timer?.taskId&&(!t.date||(options.overdue&&t.date<today)))
     .sort((a,b)=>Number(b.urgent)-Number(a.urgent)||PRIORITIES.indexOf(a.priority)-PRIORITIES.indexOf(b.priority)||a.createdAt.localeCompare(b.createdAt)||a.id.localeCompare(b.id));
-  const placements=[],skipped=[];
+  const placements=[],skipped=[],stats=options.calibrate?calibrationStats(state):null;
   for(const task of candidates){
-    const advice=calibration(state,task);
+    const advice=stats?calibration(state,task,stats):{minutes:task.estimate,samples:0,factor:1,source:'none'};
     const minutes=options.calibrate?advice.minutes:task.estimate;
     const fit=days.filter(d=>d.planned+d.added+minutes<=d.capacity).map(d=>({day:d,start:freeSlot(d,minutes,gap)})).filter(x=>x.start!==null);
     if(options.balance!==false)fit.sort((a,b)=>(a.day.planned+a.day.added+minutes)/Math.max(1,a.day.capacity)-(b.day.planned+b.day.added+minutes)/Math.max(1,b.day.capacity)||a.day.date.localeCompare(b.day.date));

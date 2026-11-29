@@ -3,13 +3,16 @@ import assert from 'node:assert/strict';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
-const required=['public/index.html','public/assets/app.js','public/assets/core.js','public/assets/style.css','public/assets/methods.json','public/assets/fonts/Mikhak-Regular.woff2','public/assets/fonts/Mikhak-Medium.woff2','public/assets/fonts/Mikhak-OFL.txt','public/downloads/OneByOne-Planner.xlsx','public/downloads/OneByOne-Print-Planner.pdf','public/downloads/OneByOne-Obsidian.zip','public/sw.js','public/manifest.webmanifest'];
+const required=['public/index.html','public/assets/app.js','public/assets/core.js','public/assets/week-studio.js','public/assets/style.css','public/assets/methods.json','public/assets/fonts/Mikhak-Regular.woff2','public/assets/fonts/Mikhak-Medium.woff2','public/assets/fonts/Mikhak-OFL.txt','public/downloads/OneByOne-Planner.xlsx','public/downloads/OneByOne-Print-Planner.pdf','public/downloads/OneByOne-Obsidian.zip','public/sw.js','public/manifest.webmanifest'];
 for(const p of required){const s=await stat(path.join(root,p));assert(s.size>0,`${p} is empty`);}
 const app=await readFile(path.join(root,'public/assets/app.js'),'utf8');
 const html=await readFile(path.join(root,'public/index.html'),'utf8');
 assert(html.includes('lang="fa" dir="rtl"'));
 assert(!/(?:src|href)="\/assets\//.test(html),'Absolute asset URL breaks GitHub repository hosting.');
 for(const match of app.matchAll(/href="\.\/(downloads\/[^" ]+)"/g))await stat(path.join(root,'public',match[1]));
+const worker=await readFile(path.join(root,'public/sw.js'),'utf8');
+assert(worker.includes("'./assets/week-studio.js'"),'Week Studio must be available offline.');
+assert(worker.includes('self.registration.scope'),'Service worker must isolate app scope.');
 const methods=JSON.parse(await readFile(path.join(root,'public/assets/methods.json'),'utf8'));
 assert(methods.length>=7);
 for(const m of methods){assert(m.id&&m.nameFa&&m.cautionFa);assert(m.stepsFa.length===3);assert(m.citations.length);for(const c of m.citations)assert(new URL(c.url).protocol==='https:');}
