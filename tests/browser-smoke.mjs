@@ -78,7 +78,7 @@ try{
  for(const p of [first,second])p.on('pageerror',err=>tabErrors.push(err.message));
  const tabState=p=>p.evaluate(()=>JSON.parse(localStorage.getItem('hades.onebyone.v1')));
  const loaded=p=>p.locator('#quick-day-form').waitFor();
- const quick=async(p,title)=>{await p.locator('#quick-day-title').fill(title);await p.locator('#quick-day-form button[type=submit]').click();await p.waitForFunction(title=>JSON.parse(localStorage.getItem('hades.onebyone.v1')).tasks.some(t=>t.title===title),title);await p.waitForFunction(()=>document.querySelector('#quick-day-title')?.value==='');};
+ const quick=async(p,title)=>{await p.locator('#quick-day-title').fill(title);await p.locator('#quick-day-form button[type=submit]').click();await p.waitForFunction(title=>(JSON.parse(localStorage.getItem('hades.onebyone.v1'))?.tasks||[]).some(t=>t.title===title),title);await p.waitForFunction(()=>document.querySelector('#quick-day-title')?.value==='');};
  const row=(p,id)=>p.locator('[data-task="'+id+'"]');
  const edit=async(p,id)=>{await row(p,id).locator('[data-action=edit-task]').first().click();await p.locator('#task-title').waitFor();};
  const save=async p=>{await p.locator('#task-form button[type=submit]').click();await p.locator('#editor').waitFor({state:'hidden'});};
