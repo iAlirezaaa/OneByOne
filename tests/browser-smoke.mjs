@@ -20,6 +20,15 @@ try{
  await click('[data-action=project-task]');await page.locator('#task-title').fill('کار آزمون');await click('details.task-steps > summary');await page.locator('#step-titles').fill('قدم یک\nقدم دو');await submit('#task-form');
  let s=await stored();assert.equal(s.goals.length,1);assert.equal(s.projects[0].goalId,s.goals[0].id);assert.equal(s.tasks[0].projectId,s.projects[0].id);assert.equal(s.tasks[0].steps.length,2);
  await click('[data-action=edit-task]');await page.locator('#task-form input[name=stepDone]').first().check();await submit('#task-form');assert.equal((await stored()).tasks[0].steps[0].done,true);
+ await click('.compass-goal [data-action=linked-habit-new]');await page.locator('#habit-title').fill('عادت هدف آزمون');await submit('#habit-form');
+ s=await stored();assert.equal(s.habits[0].association,'g:'+s.goals[0].id);
+ await click('.compass-project [data-action=linked-habit-new]');await page.locator('#habit-title').fill('عادت پروژه آزمون');await submit('#habit-form');
+ s=await stored();assert.equal(s.habits[1].association,'p:'+s.projects[0].id);assert.equal(await page.locator('.compass-goal .linked-habit-row').count(),2);
+ await click('[data-action=unified-search]');await page.locator('#unified-query').fill('عادت پروژه آزمون');await page.locator('#unified-results [data-kind=habit]').first().waitFor();await click('#unified-results [data-kind=habit]');assert.equal(await page.locator('#habit-title').inputValue(),'عادت پروژه آزمون');await click('#editor [data-action=close-dialog]');
+ await go('today','#quick-day-form');await click('.rhythm-quick [data-action=mood-score][data-value="3"]');await click('.mood-card [data-action=mood-edit]');await page.locator('#mood-energy').selectOption('low');await submit('#mood-form');
+ await click('[data-action=guide-option][data-key=energy][data-value=low]');assert.equal(await page.locator('.guide-inputs [data-key=energy][data-value=low][aria-pressed=true]').count(),1);
+ await click('.rhythm-quick [data-action=rhythm-log]');assert.ok((await stored()).habits.some(h=>h.dates.includes(localDate())));
+ await go('review','.integrated-review');assert.ok((await page.locator('.integration-goal-row').first().innerText()).includes('هدف آزمون'));
  await go('routines','[data-action=routine-new]');await click('[data-action=routine-new]');await page.locator('#routine-title').fill('کار تکراری آزمون');await page.locator('#routine-cadence').selectOption('daily');await submit('#routine-form');
  s=await stored();assert.equal(s.tasks.filter(t=>t.routineId).length,7);await page.reload();await page.locator('[data-action=routine-new]').waitFor();assert.equal((await stored()).tasks.filter(t=>t.routineId).length,7);
  await go('calendar','.calendar-grid');assert.ok(await page.locator('.calendar-day').count()>=29);await click('.calendar-day.current');await page.locator('#quick-day-form').waitFor();

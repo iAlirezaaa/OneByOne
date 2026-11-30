@@ -31,7 +31,7 @@ export function cleanHabit(raw){
    if(validDate(d)&&typeof n==='number'&&Number.isFinite(n)&&n>=0&&n<=1000000)values[d]=n;
  }
  const kind=raw.kind==='amount'?'amount':'check';
- return {id:cleanString(raw.id,80)||uid(),title:cleanString(raw.title,100).trim(),cue:cleanString(raw.cue,200),category:cleanString(raw.category,60).trim(),target:bounded(raw.target,1,7,5),kind,amountGoal:bounded(raw.amountGoal,1,1000000,1),unit:cleanString(raw.unit,30).trim(),archived:raw.archived===true,dates,values};
+ return {id:cleanString(raw.id,80)||uid(),title:cleanString(raw.title,100).trim(),cue:cleanString(raw.cue,200),category:cleanString(raw.category,60).trim(),association:typeof raw.association==='string'&&/^[gp]:.{1,80}$/.test(raw.association)?raw.association:'',target:bounded(raw.target,1,7,5),kind,amountGoal:bounded(raw.amountGoal,1,1000000,1),unit:cleanString(raw.unit,30).trim(),archived:raw.archived===true,dates,values};
 }
 
 export function cleanMood(raw){
@@ -130,7 +130,8 @@ export function finishTimer(state, now=Date.now()) {
 }
 export function exportMarkdown(state,date,week=false) {
   const dates=week?weekDates(date,state.settings.weekStart):[date];let lines=[`# OneByOne | ${week?'برنامهٔ هفته':'برنامهٔ روز'}`, '', '> یکی‌یکی، با هادس.', ''];
-  for(const day of dates) {const m=dailyMetrics(state,day);lines.push(`## ${dateLabel(day)} (${day})`, `ظرفیت برنامه: ${m.capacity} دقیقه | برنامه‌ریزی: ${m.planned} دقیقه`, '');for(const t of m.tasks) lines.push(`- [${t.done?'x':' '}] ${t.title.replace(/[\r\n]/g,' ')}${t.start?` | ${t.start}`:''} | ${t.estimate} دقیقه`,...(t.next?[`  - قدم بعدی: ${t.next.replace(/[\r\n]/g,' ')}`]:[]),...(t.trigger?[`  - اگر ${t.trigger.replace(/[\r\n]/g,' ')}، آنگاه ${t.next||t.title}`]:[]),...(t.steps||[]).map(step=>`  - [${step.done?'x':' '}] ${step.title.replace(/[\r\n]/g,' ')}`));lines.push('');}
+  const projects=new Map(state.projects.map(p=>[p.id,p])),goals=new Map(state.goals.map(g=>[g.id,g]));
+  for(const day of dates) {const m=dailyMetrics(state,day);lines.push(`## ${dateLabel(day)} (${day})`, `ظرفیت برنامه: ${m.capacity} دقیقه | برنامه‌ریزی: ${m.planned} دقیقه`, '');for(const t of m.tasks) lines.push(`- [${t.done?'x':' '}] ${t.title.replace(/[\r\n]/g,' ')}${t.start?` | ${t.start}`:''} | ${t.estimate} دقیقه`,...([projects.get(t.projectId)?.title||t.project,goals.get(projects.get(t.projectId)?.goalId)?.title].filter(Boolean).length?[`  - مسیر: ${[goals.get(projects.get(t.projectId)?.goalId)?.title,projects.get(t.projectId)?.title||t.project].filter(Boolean).map(x=>x.replace(/[\r\n]/g,' ')).join(' ← ')}`]:[]),...(t.next?[`  - قدم بعدی: ${t.next.replace(/[\r\n]/g,' ')}`]:[]),...(t.trigger?[`  - اگر ${t.trigger.replace(/[\r\n]/g,' ')}، آنگاه ${t.next||t.title}`]:[]),...(t.steps||[]).map(step=>`  - [${step.done?'x':' '}] ${step.title.replace(/[\r\n]/g,' ')}`));lines.push('');const habits=state.habits.filter(h=>!h.archived);if(habits.length&&day<=localDate()){lines.push('### عادت‌های روز');for(const h of habits){const logged=h.dates.includes(day);const amount=h.values?.[day];lines.push(`- [${logged?'x':' '}] ${h.title.replace(/[\r\n]/g,' ')}${h.kind==='amount'&&amount!==undefined?` | ${amount} ${h.unit.replace(/[\r\n]/g,' ')}`:''}`);}lines.push('');}}
   const review=state.reviews[weekStart(date,state.settings.weekStart)];if(week&&review)lines.push('## مرور هفته',...Object.entries(review).map(([key,v])=>`${({wins:'چه پیش رفت؟',friction:'چه مانعی داشتم؟',learn:'چه یاد گرفتم؟',next:'هفتهٔ بعد چه تغییری می‌دهم؟',outcome:'نتیجهٔ هفته'}[key]||key)}\n${v}\n`));
   return lines.join('\n');
 }
