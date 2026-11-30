@@ -226,3 +226,10 @@
 #calendar-apply-form .carry-item>span{overflow-wrap:anywhere}
 #encrypted-backup-form[aria-busy=true],#decrypt-backup-form[aria-busy=true],#calendar-range-form[aria-busy=true]{cursor:progress}
 @media(max-width:480px){.transfer-summary>div{font-size:12px}.backup-buttons .button{white-space:normal;max-width:100%}}
+
+/* Keep variable-length plans, durations and imported titles within small screens. */
+.day-layout>*,.day-secondary>*,.next-step-content>div,.task-main,.timeline-item>span,.guide-inputs>div{min-width:0}
+.next-step-content h2,.next-step-content p,.task-main>span,.timeline-item>span,.upcoming-notice>span{overflow-wrap:anywhere}
+@media(max-width:980px){.day-secondary{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.metrics-strip{grid-template-columns:repeat(2,minmax(0,1fr))}.metrics-strip>div{min-width:0}.metrics-strip strong{white-space:normal;overflow-wrap:anywhere}.guide-inputs,.guide-inputs>div{min-width:0}.guide-inputs .segmented{max-width:100%}.page-heading>div{min-width:0;max-width:100%}}
+@media(max-width:480px){.day-secondary{grid-template-columns:minmax(0,1fr)}.day-secondary>*{grid-column:1/-1}.next-step-bottom>span{min-width:0;flex-wrap:wrap}.task-toolbar .segmented{max-width:100%;flex-wrap:wrap}}

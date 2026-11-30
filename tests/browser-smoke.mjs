@@ -109,6 +109,6 @@ try{
  assert.deepEqual(tabErrors,[]);
  await tabs.close();
  await page.setViewportSize({width:390,height:844});
- for(const [route,selector] of [['tools','.compass-link'],['goals','.compass-goal'],['calendar','.calendar-grid'],['report','.report-range'],['today','#quick-day-form']]){await go(route,selector);assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+3),'Horizontal page overflow on '+route);}
+ for(const [route,selector] of [['tools','.compass-link'],['goals','.compass-goal'],['calendar','.calendar-grid'],['report','.report-range'],['today','#quick-day-form']]){await go(route,selector);const layout=await page.evaluate(()=>({width:innerWidth,scrollWidth:document.documentElement.scrollWidth,overflow:[...document.querySelectorAll('#app *')].filter(el=>{const r=el.getBoundingClientRect();return r.width>0&&(r.left< -3||r.right>innerWidth+3)&&!el.closest('.sidebar,.week-board,.habit-table,.rhythm-comparison');}).slice(0,12).map(el=>({tag:el.tagName,cls:String(el.className).slice(0,120),width:Math.round(el.getBoundingClientRect().width)}))}));assert.ok(layout.scrollWidth<=layout.width+3,'Horizontal page overflow on '+route+': '+JSON.stringify(layout));}
  assert.deepEqual(errors,[]);console.log('Browser smoke passed: goals, projects, steps, recurring tasks, Persian calendar, sleep, time simulator, mobile layouts.');
 }finally{await browser?.close();server.kill();}
