@@ -1,4 +1,5 @@
 import { STORAGE_KEY, SCHEMA, defaults, normalizeState, cleanTask, cleanHabit, cleanGoal, cleanProject, cleanRoutine, cleanSleep, uid, escapeHtml as e, fa, localDate, shiftDate, weekStart, weekDates, dateLabel, durationLabel, timeToMinutes, minutesToTime, dailyMetrics, overlaps, autoSchedule, timerRemaining, finishTimer, exportMarkdown, exportCSV, exportICS } from './core.js';
+import { mergeTaskEdit, scheduleError } from './task-edit.js';
 import { weekDraft, draftSignature, applyDraft, undoDraft, plannerView } from './week-studio.js';
 import { nextTask, carryCandidates, carryPreview, carryApply, guideCard, carryForm } from './daily-guide.js';
 import { habitStatus, logHabit, bulkHabits, habitQuick, habitView, habitForm, moodCard, moodForm, moodView, recordMood, moodHistory, exportMoodCSV, exportHabitCSV } from './rhythm.js';
@@ -12,6 +13,7 @@ let draftOptions={overdue:false,balance:true,calibrate:false,gap:5}, shownDraft=
 const app=document.querySelector('#app'), editor=document.querySelector('#editor');
 let storageAvailable=true, bootMessage='';
 let state;
+const taskDrafts = new WeakMap();
 try { const saved=localStorage.getItem(STORAGE_KEY);state=saved?normalizeState(JSON.parse(saved)):defaults(); } catch {state=defaults();storageAvailable=false;bootMessage='ذخیره‌سازی مرورگر در دسترس نیست. برای نگهداری برنامه، خروجی پشتیبان بگیر.';}
 let selectedDate=localDate(), search='', taskFilter='all', methods=[], toastTimeout, deferredInstall;
 const icons={sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>',moon:'<path d="M21 13a9 9 0 0 1-10-10A9 9 0 1 0 21 13Z"/>',grid:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',today:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M16 3v4M8 3v4M3 11h18m-13 5h4"/>',week:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M16 3v4M8 3v4M3 11h18m-12 0v10m6-10v10"/>',inbox:'<path d="M4 4h16l2 12v4H2v-4L4 4Z"/><path d="M2 15h6l2 3h4l2-3h6"/>',focus:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6m3 3 2 2"/>',habits:'<path d="M5 12a7 7 0 0 1 12-5l3 3M20 4v6h-6M19 12A7 7 0 0 1 7 17l-3-3M4 20v-6h6"/>',review:'<path d="M4 3h16v18H4zM8 8h8m-8 4h8m-8 4h4"/>',book:'<path d="M12 5C9 2 5 2 2 3v17c4-1 7-1 10 1 3-2 6-2 10-1V3c-3-1-7-1-10 2Zm0 0v16"/>',download:'<path d="M12 3v12m-4-4 4 4 4-4M4 17v4h16v-4"/>',settings:'<path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="18" r="2"/>',plus:'<path d="M12 5v14M5 12h14"/>',close:'<path d="m6 6 12 12M6 18 18 6"/>',check:'<path d="m5 12 4 4L19 6"/>',play:'<path d="m8 5 11 7-11 7z"/>',pause:'<path d="M8 5v14m8-14v14"/>',chevron:'<path d="m9 5 7 7-7 7"/>',back:'<path d="m15 5-7 7 7 7"/>',menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',edit:'<path d="m15 4 5 5M4 15 16 3l5 5L9 20l-6 1z"/>',trash:'<path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/>',spark:'<path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z"/>',search:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/>',shield:'<path d="m12 3 9 4v5c0 5-9 9-9 9s-9-4-9-9V7z"/><path d="m8 12 3 3 5-6"/>',paper:'<path d="M5 2h9l5 5v15H5zM14 2v6h5M8 12h8m-8 4h8"/>',keyboard:'<rect x="2" y="5" width="20" height="14" rx="3"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M6 13h.01M10 13h.01M14 13h.01M18 13h.01M7 16h10"/>',home:'<path d="m3 10 9-8 9 8v11h-7v-7h-4v7H3z"/>',external:'<path d="M14 3h7v7m0-7L10 14M10 3H3v18h18v-7"/>',flag:'<path d="M5 22V3m0 0c5-4 9 4 15 0v10c-6 4-10-4-15 0"/>',reset:'<path d="M3 10a9 9 0 1 1 1 8M3 4v6h6"/>'};
@@ -87,16 +89,99 @@ function openUnifiedSearch(){
  showDialog(searchDialog(state,compassUI()));
 }
 function dialogHeader(title,sub=''){return `<div class="dialog-header"><div><span class="eyebrow">ONEBYONE / HADES</span><h2 id="dialog-title">${title}</h2>${sub?`<p>${sub}</p>`:''}</div><button class="icon-button" data-action="close-dialog" aria-label="بستن">${icon('close')}</button></div>`;}
-function taskEditor(id='',date=selectedDate,projectId=''){const t=state.tasks.find(x=>x.id===id)||{title:'',date,start:'',estimate:30,actual:0,priority:'normal',energy:'medium',urgent:false,next:'',trigger:'',project:'',projectId,steps:[],notes:''};showDialog(`${dialogHeader(id?'این قدم را روشن‌تر کن.':'یک قدم تازه.','کار کوچک و مشخص، شروع راحت‌تری دارد.')}<form id="task-form" data-id="${e(id)}"><label for="task-title">چه کاری می‌خواهی انجام بدهی؟</label><input id="task-title" name="title" value="${e(t.title)}" maxlength="180" placeholder="مثلاً: پیش‌نویس یک صفحه را بنویسم" required><details class="extra-fields task-start-details" ${t.next||t.trigger?'open':''}><summary>آماده‌کردن شروع (اختیاری) ${icon('plus')}</summary><label for="task-next">اولین قدم قابل‌انجام</label><input id="task-next" name="next" value="${e(t.next)}" maxlength="250" placeholder="مثلاً: فایل را باز کنم و تیترها را بنویسم"><div class="ifthen-form"><span>اگر</span><label class="sr-only" for="task-trigger">نشانهٔ شروع</label><input id="task-trigger" name="trigger" value="${e(t.trigger)}" maxlength="250" placeholder="مثلاً: چای صبحم تمام شد…"><span>آنگاه قدم اول را انجام می‌دهم.</span></div></details><div class="form-grid"><div><label for="task-date">تاریخ <small>خالی = صندوق کارها</small></label><input id="task-date" type="date" name="date" value="${e(t.date)}"></div><div><label for="task-start">ساعت شروع <small>اختیاری</small></label><input id="task-start" type="time" name="start" value="${e(t.start)}"></div><div><label for="task-estimate">زمان تخمینی (دقیقه)</label><input id="task-estimate" type="number" name="estimate" min="5" max="720" step="5" value="${t.estimate}" required></div></div><details class="extra-fields task-advanced" ${t.actual||t.priority!=='normal'||t.energy!=='medium'||t.urgent||t.project||t.projectId||t.notes?'open':''}><summary>جزئیات بیشتر (اختیاری) ${icon('plus')}</summary><div class="form-grid"><div><label for="task-actual">زمان واقعی (دقیقه)</label><input id="task-actual" type="number" name="actual" min="0" max="100000" step="1" value="${t.actual}" required></div><div><label for="task-priority">اهمیت</label><select id="task-priority" name="priority">${['important','normal','low'].map(p=>`<option value="${p}" ${t.priority===p?'selected':''}>${priorityLabel(p)}</option>`).join('')}</select></div><div><label for="task-energy">انرژی مورد نیاز</label><select id="task-energy" name="energy">${['high','medium','low'].map(p=>`<option value="${p}" ${t.energy===p?'selected':''}>${energyLabel(p)}</option>`).join('')}</select></div></div><label class="checkbox-label"><input name="urgent" type="checkbox" ${t.urgent?'checked':''}> این کار فوری است</label><div class="extra-fields"><p class="small-caption">پروژه و یادداشت</p>${projectPicker(state,t.projectId||'',{e})}<label for="task-project">نام پروژهٔ آزاد (اگر پروژه‌ای انتخاب نشده)</label><input id="task-project" name="project" value="${e(t.project)}" maxlength="60" placeholder="مثلاً: پروژهٔ شخصی"><label for="task-notes">یادداشت / قدم بعدی برای بازگشت</label><textarea id="task-notes" name="notes" rows="2" maxlength="1500">${e(t.notes)}</textarea></div></details>${stepFields(t)}<p id="task-form-error" class="form-error" role="alert"></p><div class="dialog-footer">${id?button(icon('trash')+'حذف','delete-task','danger small',`data-id="${e(id)}"`):'<span></span>'}<div>${button('انصراف','close-dialog','quiet')}<button type="submit" class="button primary">${id?'ذخیرهٔ تغییرات':'ثبت این قدم'}</button></div></div></form>`);}
+function taskEditor(id='',date=selectedDate,projectId=''){const t=state.tasks.find(x=>x.id===id)||{title:'',date,start:'',estimate:30,actual:0,priority:'normal',energy:'medium',urgent:false,next:'',trigger:'',project:'',projectId,steps:[],notes:''};showDialog(`${dialogHeader(id?'این قدم را روشن‌تر کن.':'یک قدم تازه.','کار کوچک و مشخص، شروع راحت‌تری دارد.')}<form id="task-form" data-id="${e(id)}"><label for="task-title">چه کاری می‌خواهی انجام بدهی؟</label><input id="task-title" name="title" value="${e(t.title)}" maxlength="180" placeholder="مثلاً: پیش‌نویس یک صفحه را بنویسم" required><details class="extra-fields task-start-details" ${t.next||t.trigger?'open':''}><summary>آماده‌کردن شروع (اختیاری) ${icon('plus')}</summary><label for="task-next">اولین قدم قابل‌انجام</label><input id="task-next" name="next" value="${e(t.next)}" maxlength="250" placeholder="مثلاً: فایل را باز کنم و تیترها را بنویسم"><div class="ifthen-form"><span>اگر</span><label class="sr-only" for="task-trigger">نشانهٔ شروع</label><input id="task-trigger" name="trigger" value="${e(t.trigger)}" maxlength="250" placeholder="مثلاً: چای صبحم تمام شد…"><span>آنگاه قدم اول را انجام می‌دهم.</span></div></details><div class="form-grid"><div><label for="task-date">تاریخ <small>خالی = صندوق کارها</small></label><input id="task-date" type="date" name="date" value="${e(t.date)}"></div><div><label for="task-start">ساعت شروع <small>اختیاری</small></label><input id="task-start" type="time" name="start" value="${e(t.start)}"></div><div><label for="task-estimate">زمان تخمینی (دقیقه)</label><input id="task-estimate" type="number" name="estimate" min="5" max="720" step="5" value="${t.estimate}" required></div></div><details class="extra-fields task-advanced" ${t.actual||t.priority!=='normal'||t.energy!=='medium'||t.urgent||t.project||t.projectId||t.notes?'open':''}><summary>جزئیات بیشتر (اختیاری) ${icon('plus')}</summary><div class="form-grid"><div><label for="task-actual">زمان واقعی (دقیقه)</label><input id="task-actual" type="number" name="actual" min="0" max="100000" step="1" value="${t.actual}" required></div><div><label for="task-priority">اهمیت</label><select id="task-priority" name="priority">${['important','normal','low'].map(p=>`<option value="${p}" ${t.priority===p?'selected':''}>${priorityLabel(p)}</option>`).join('')}</select></div><div><label for="task-energy">انرژی مورد نیاز</label><select id="task-energy" name="energy">${['high','medium','low'].map(p=>`<option value="${p}" ${t.energy===p?'selected':''}>${energyLabel(p)}</option>`).join('')}</select></div></div><label class="checkbox-label"><input name="urgent" type="checkbox" ${t.urgent?'checked':''}> این کار فوری است</label><div class="extra-fields"><p class="small-caption">پروژه و یادداشت</p>${projectPicker(state,t.projectId||'',{e})}<label for="task-project">نام پروژهٔ آزاد (اگر پروژه‌ای انتخاب نشده)</label><input id="task-project" name="project" value="${e(t.project)}" maxlength="60" placeholder="مثلاً: پروژهٔ شخصی"><label for="task-notes">یادداشت / قدم بعدی برای بازگشت</label><textarea id="task-notes" name="notes" rows="2" maxlength="1500">${e(t.notes)}</textarea></div></details>${stepFields(t)}<p id="task-form-error" class="form-error" role="alert"></p><button type="button" id="task-keep-draft" class="button secondary small" hidden>ذخیرهٔ نسخهٔ من برای موارد بالا</button><div class="dialog-footer">${id?button(icon('trash')+'حذف','delete-task','danger small',`data-id="${e(id)}"`):'<span></span>'}<div>${button('انصراف','close-dialog','quiet')}<button type="submit" class="button primary">${id?'ذخیرهٔ تغییرات':'ثبت این قدم'}</button></div></div></form>`);if(id) {const form=editor.querySelector('#task-form');taskDrafts.set(form,{base:structuredClone(t),conflict:null});form.querySelector('#task-keep-draft').onclick=()=>{if(form.reportValidity())saveTaskForm(form,true);};}}
 function stepFields(t){
  const steps=t.steps||[];
  return `<details class="extra-fields task-steps" ${steps.length?'open':''}><summary>تقسیم به قدم‌های کوچک ${steps.length?'('+fa(steps.filter(s=>s.done).length)+'/'+fa(steps.length)+')':''} ${icon('plus')}</summary><p class="field-help">قدم‌ها بخشی از همین کار هستند؛ زمان جداگانه به ظرفیت روز اضافه نمی‌کنند.</p>${steps.map(s=>`<div class="step-line"><label><input type="checkbox" name="stepDone" value="${e(s.id)}" ${s.done?'checked':''}><span>${e(s.title)}</span></label><label class="step-remove"><input type="checkbox" name="stepRemove" value="${e(s.id)}"> حذف</label></div>`).join('')}<label for="step-titles">قدم‌های تازه (هر خط یک قدم)</label><textarea id="step-titles" name="stepTitles" rows="3" maxlength="5000" placeholder="فایل را باز کنم&#10;طرح اولیه را بنویسم"></textarea></details>`;
 }
 
-function readSteps(old,f,data){
- const fd=new FormData(f),done=new Set(fd.getAll('stepDone')),remove=new Set(fd.getAll('stepRemove'));
- const kept=(old?.steps||[]).filter(s=>!remove.has(s.id)).map(s=>({...s,done:done.has(s.id)}));
- return [...kept,...String(data.stepTitles||'').split(/\r?\n/).map(s=>s.trim()).filter(Boolean).map(title=>({id:uid(),title,done:false}))];
+function readCurrentTaskState() {
+ const saved = localStorage.getItem(STORAGE_KEY);
+ return saved ? normalizeState(JSON.parse(saved),true) : defaults();
+}
+
+function withTaskWrite(fn,onError) {
+ // Prevent simultaneous editor, completion and deletion writes from racing.
+ if (navigator.locks?.request) navigator.locks.request(STORAGE_KEY+'-task-edit',fn).catch(onError);
+ else try { fn(); } catch { onError(); }
+}
+
+function saveTaskForm(form, keepDraft=false) {
+ const error = form.querySelector('#task-form-error');
+ const overwrite = form.querySelector('#task-keep-draft');
+ const fd = new FormData(form);
+ const data = Object.fromEntries(fd);
+ const editing = taskDrafts.get(form);
+ const perform = () => {
+   if (!form.isConnected || !editor.open) return;
+   let current;
+   try {
+     current = readCurrentTaskState();
+   } catch {
+     error.textContent = 'داده‌های تازهٔ مرورگر خوانده نشد. تغییراتت هنوز در همین پنجره است.';
+     return;
+   }
+   const additions = String(data.stepTitles || '').split(/\r?\n/).map(s=>s.trim())
+     .filter(Boolean).map(title=>({id:uid(),title,done:false}));
+   const draft = cleanTask({...editing?.base,...data,urgent:fd.has('urgent')});
+   if (!draft) { error.textContent = 'عنوان کار را بنویس.'; return; }
+   let task = {...draft,steps:additions}, latest;
+   if (form.dataset.id) {
+     overwrite.hidden = true;
+     latest = current.tasks.find(t=>t.id===form.dataset.id);
+     if (!latest || !editing) {
+       error.textContent = 'این کار دیگر در برنامه نیست. متن تغییراتت اینجا مانده تا اگر خواستی کپی‌اش کنی.';
+       return;
+     }
+     const merged = mergeTaskEdit(editing.base,latest,draft,{
+       done:fd.getAll('stepDone'),remove:fd.getAll('stepRemove'),additions
+     });
+     const fingerprint = JSON.stringify(merged.conflicts);
+     if (merged.conflicts.length && (!keepDraft || editing.conflict!==fingerprint)) {
+       editing.conflict = fingerprint;
+       overwrite.hidden = false;
+       error.textContent = 'این موارد در تب دیگری هم تغییر کرده‌اند: '+ [...new Set(merged.conflicts.map(c=>c[0]))].join('، ') +
+         '. هنوز چیزی ذخیره نشده. می‌توانی متن را کپی کنی و نسخهٔ تازه را ببینی، یا برای همین موارد نسخهٔ خودت را انتخاب کنی.';
+       return;
+     }
+     task = merged.task;
+   }
+   if (task.projectId && (!latest || task.projectId!==latest.projectId)) {
+     const linked = current.projects.find(p=>p.id===task.projectId);
+     if (!linked) { error.textContent = 'پروژه‌ای که انتخاب کردی دیگر در برنامه نیست. یک پروژهٔ دیگر انتخاب کن یا اتصال را بردار.'; return; }
+     task.project = linked.title;
+   }
+   const invalid = scheduleError(task);
+   if (invalid) { error.textContent = invalid; return; }
+   const next = {...current,onboarded:true,tasks:editing
+     ? current.tasks.map(t=>t.id===task.id ? task : t)
+     : [...current.tasks,task]};
+   const previous = state;
+   state = next;
+   if (!persist()) {
+     state = previous;
+     error.textContent = 'ذخیره انجام نشد. تغییراتت در همین پنجره مانده.';
+     return;
+   }
+   editor.close();render();toast(editing?'تغییرات ذخیره شد.':'یک قدم تازه ثبت شد.');
+ };
+ withTaskWrite(perform,()=>{
+   error.textContent = 'ذخیره انجام نشد. تغییراتت هنوز اینجاست؛ دوباره امتحان کن.';
+ });
+}
+
+function updateTaskStatus(id, remove=false) {
+ withTaskWrite(()=>{
+   const current=readCurrentTaskState(), task=current.tasks.find(t=>t.id===id);
+   if(!task){toast('این کار دیگر در برنامه نیست.');return;}
+   if(remove) current.tasks=current.tasks.filter(t=>t.id!==id);
+   else {task.done=!task.done;task.completedAt=task.done?new Date().toISOString():'';}
+   const previous=state;
+   state=current;
+   if(!persist()){state=previous;return;}
+   if(remove)editor.close();
+   render();toast(remove?'کار حذف شد.':task.done?'یک قدم انجام شد.':'کار به فهرست باز برگشت.');
+ },()=>toast('داده‌های تازهٔ مرورگر خوانده نشد و تغییری ذخیره نشد.'));
 }
 
 function editGoal(id=''){
@@ -194,8 +279,8 @@ document.addEventListener('click',event=>{if(document.body.classList.contains('m
   case 'add-inbox':taskEditor('','');break;
   case 'add-on-day':taskEditor('',el.dataset.date);break;
   case 'edit-task':taskEditor(id);break;
-  case 'toggle-task':{const t=state.tasks.find(t=>t.id===id);if(t){t.done=!t.done;t.completedAt=t.done?new Date().toISOString():'';persist();render();toast(t.done?'یک قدم انجام شد.':'کار به فهرست باز برگشت.');}break;}
-  case 'delete-task':if(confirm('این کار حذف شود؟')){state.tasks=state.tasks.filter(t=>t.id!==id);persist();editor.close();render();toast('کار حذف شد.');}break;
+  case 'toggle-task':updateTaskStatus(id);break;
+  case 'delete-task':if(confirm('این کار حذف شود؟'))updateTaskStatus(id,true);break;
   case 'move-today':{const t=state.tasks.find(t=>t.id===id);if(t){t.date=localDate();t.start='';persist();render();toast('کار به امروز منتقل شد؛ ساعت قبلی پاک شد.');}break;}
   case 'unschedule':{const t=state.tasks.find(t=>t.id===id);if(t){t.date='';t.start='';persist();render();}break;}
   case 'previous-date':selectedDate=shiftDate(selectedDate,-Number(el.dataset.step||1));render();break;
@@ -266,7 +351,7 @@ document.addEventListener('click',event=>{if(document.body.classList.contains('m
 }});
 
 document.addEventListener('submit',event=>{const f=event.target;if(!(f instanceof HTMLFormElement))return;event.preventDefault();const data=Object.fromEntries(new FormData(f));switch(f.id){
-  case 'task-form':{const old=state.tasks.find(t=>t.id===f.dataset.id);if(f.dataset.id&&!old)return;if(!data.title.trim())return;if(data.start&&!data.date){document.querySelector('#task-form-error').textContent='برای ساعت شروع، یک تاریخ هم انتخاب کن؛ یا ساعت را خالی بگذار.';return;}if(data.start&&timeToMinutes(data.start)+Number(data.estimate)>1440){document.querySelector('#task-form-error').textContent='این بازه از پایان روز عبور می‌کند. کار را به دو بخش تقسیم کن.';return;}const linked=state.projects.find(p=>p.id===data.projectId);const t=cleanTask({...old,...data,project:linked?.title||data.project,projectId:data.projectId||'',steps:readSteps(old,f,data),id:old?.id||uid(),urgent:f.elements.urgent.checked});state.tasks=old?state.tasks.map(x=>x.id===t.id?t:x):[...state.tasks,t];state.onboarded=true;persist();editor.close();render();toast(old?'تغییرات ذخیره شد.':'یک قدم تازه ثبت شد.');break;}
+  case 'task-form':saveTaskForm(f);break;
   case 'quick-day-form':{const t=cleanTask({title:data.title,date:selectedDate,estimate:30,id:uid()});if(t){state.tasks.push(t);state.onboarded=true;persist();render();document.querySelector('#quick-day-title')?.focus();toast('کار با برآورد اولیهٔ ۳۰ دقیقه ثبت شد؛ قابل تغییر است.');}break;}
   case 'carry-form':{const s=carrySelection();if(!s||!s.preview.valid||!s.preview.tasks.length||s.destination<localDate())break;if(s.preview.remaining<0&&!confirm('برنامهٔ مقصد بیش از ظرفیت می‌شود. با این حال منتقل شود؟'))break;const result=carryApply(state,carrySource,s.destination,s.ids);state.tasks=result.tasks;persist();editor.close();render();toast(fa(result.count)+' کار منتقل شد؛ ساعت قبلی حذف شد.');break;}
   case 'capture-form':{const t=cleanTask({title:data.title,date:'',estimate:30,id:uid()});if(t){state.tasks.push(t);persist();render();document.querySelector('#capture-title')?.focus();toast('فکرت ثبت شد.');}break;}
@@ -294,7 +379,7 @@ document.querySelector('#import-file').addEventListener('change',async event=>{c
 function printPlan(){const weekly=route()==='week'||route()==='review';const dates=weekly?weekDates(selectedDate,state.settings.weekStart):[selectedDate];let area=document.querySelector('#print-area');if(!area){area=document.createElement('section');area.id='print-area';document.body.append(area);}area.innerHTML=`<header><b dir="ltr">onebyone. / HADES</b><h1>${weekly?'برنامهٔ هفته':'برنامهٔ روز'}</h1><p>${dateLabel(dates[0],{year:'numeric'})}</p></header>${dates.map(d=>{const m=dailyMetrics(state,d);return `<section class="print-day"><h2>${dateLabel(d)}</h2><p>ظرفیت: ${durationLabel(m.capacity)} · برنامه: ${durationLabel(m.planned)}</p>${m.tasks.length?`<table><thead><tr><th>وضعیت</th><th>کار و قدم بعدی</th><th>شروع</th><th>دقیقه</th></tr></thead><tbody>${m.tasks.map(t=>`<tr><td>${t.done?'✓':'□'}</td><td><strong>${e(t.title)}</strong>${t.next?`<br>${e(t.next)}`:''}${t.trigger?`<br>اگر ${e(t.trigger)}، آنگاه ${e(t.next||t.title)}`:''}</td><td>${e(t.start||'—')}</td><td>${fa(t.estimate)}</td></tr>`).join('')}</tbody></table>`:'<div class="print-blank"></div>'}${state.dailyNotes[d]?.intention?`<p>یادداشت: ${e(state.dailyNotes[d].intention)}</p>`:''}</section>`;}).join('')}${weekly&&state.reviews[dates[0]]?`<section class="print-review"><h2>مرور هفته</h2>${Object.entries(state.reviews[dates[0]]).map(([k,v])=>`<p><b>${{wins:'چه پیش رفت؟',friction:'مانع‌ها',learn:'یادگیری',next:'تغییر هفتهٔ بعد',outcome:'نتیجهٔ هفته'}[k]||e(k)}:</b> ${e(v)}</p>`).join('')}</section>`:''}<footer>یکی‌یکی؛ برای کارهای مهم، با جا برای زندگی.</footer>`;window.print();}
 
 window.addEventListener('hashchange',()=>{search='';taskFilter='all';render();window.scrollTo({top:0,behavior:'instant'});});
-window.addEventListener('storage',event=>{if(event.key===STORAGE_KEY&&event.newValue){try{const incoming=normalizeState(JSON.parse(event.newValue));state=incoming;if(!editor.open&&!['INPUT','TEXTAREA'].includes(document.activeElement?.tagName))render();else updateTimerUI();}catch{}}});
+window.addEventListener('storage',event=>{if(event.key===STORAGE_KEY||event.key===null){try{const saved=localStorage.getItem(STORAGE_KEY);state=saved?normalizeState(JSON.parse(saved),true):defaults();if(!editor.open&&!['INPUT','TEXTAREA'].includes(document.activeElement?.tagName))render();else updateTimerUI();}catch{}}});
 window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();deferredInstall=event;if(route()==='settings')render();});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){const changed=refreshRoutines();if(changed&&!editor.open&&!['INPUT','TEXTAREA'].includes(document.activeElement?.tagName))render();else updateTimerUI();}});
 document.addEventListener('keydown',event=>{if(((event.metaKey||event.ctrlKey)&&event.shiftKey&&event.key.toLowerCase()==='k')||(event.key==='/'&&!event.metaKey&&!event.ctrlKey&&!event.altKey&&!event.target.closest('input,textarea,select,[contenteditable]'))){event.preventDefault();openUnifiedSearch();return;}if((event.metaKey||event.ctrlKey)&&event.key==='k'){event.preventDefault();if(!editor.open)taskEditor('','');}if(event.key==='Escape')document.body.classList.remove('menu-open');});
