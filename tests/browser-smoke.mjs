@@ -13,7 +13,7 @@ try{
  const go=async(route,selector)=>{await page.goto(base+'#/'+route);await page.locator(selector).first().waitFor();};
  const stored=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('hades.onebyone.v1')));
  const click=selector=>page.locator(selector).first().click();
- const submit=async form=>{await click(form+' button[type=submit]');await page.locator('#editor').waitFor({state:'hidden'});};
+ const submit=async form=>{await click(form+' button[type=submit]');try{await page.locator('#editor').waitFor({state:'hidden',timeout:10000});}catch(err){const detail=await page.locator(form).evaluate(f=>({form:f.id,invalid:[...f.elements].filter(el=>el.willValidate&&!el.validity.valid).map(el=>({id:el.id,value:el.value,message:el.validationMessage})),errors:[...f.querySelectorAll('.form-error')].map(el=>el.textContent)}));throw new Error(JSON.stringify({detail,errors}),{cause:err});}};
  await go('goals','[data-action=goal-new]');
  await click('[data-action=goal-new]');await page.locator('#goal-title').fill('هدف آزمون');await submit('#goal-form');
  await click('[data-action=project-new][data-goal]');await page.locator('#project-title').fill('پروژه آزمون');await submit('#project-form');

@@ -1,5 +1,5 @@
 const PREFIX='onebyone-'+new URL(self.registration.scope).pathname+'-';
-const CACHE=PREFIX+'v1.7-20261201';
+const CACHE=PREFIX+'v1.7.1-20261201';
 const CORE=['./','./index.html','./assets/app.js','./assets/task-edit.js','./assets/core.js','./assets/week-studio.js','./assets/daily-guide.js','./assets/rhythm.js','./assets/compass.js','./assets/integration.js','./assets/transfer.js','./assets/jalali.js','./assets/style.css','./assets/methods.json','./assets/app-icon.svg','./assets/hades-mark.png','./assets/fonts/Mikhak-Regular.woff2','./assets/fonts/Mikhak-Medium.woff2','./manifest.webmanifest'];
 self.addEventListener('install',event=>{event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(CORE)).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',event=>{event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith(PREFIX)&&key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim()));});
