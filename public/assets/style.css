@@ -214,3 +214,15 @@
 .integration-goal-row button{text-align:right;color:var(--ink);font-weight:500;padding:0;overflow-wrap:anywhere}
 .integration-goal-row small{color:var(--muted);font-size:12px}
 @media(max-width:480px){.integration-stats{grid-template-columns:1fr;gap:6px}.integration-stats>div{flex-direction:row;justify-content:space-between;align-items:center;gap:10px;padding:9px}.integration-stats strong{font-size:17px}.unified-search-button{width:32px;height:32px}}
+
+/* OneByOne 1.6 / Bridge */
+.transfer-summary{border:1px solid var(--line);border-radius:10px;margin:12px 0;padding:0 12px;max-height:280px;overflow:auto}
+.transfer-summary>div{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid var(--line);flex-wrap:wrap;font-size:13px}
+.transfer-summary>div:last-child{border-bottom:0}
+.transfer-summary>div>span{color:var(--muted)}
+.transfer-summary>p{padding:12px 0}
+.backup-buttons{flex-wrap:wrap}
+#calendar-apply-form .carry-list{max-height:min(42vh,320px)}
+#calendar-apply-form .carry-item>span{overflow-wrap:anywhere}
+#encrypted-backup-form[aria-busy=true],#decrypt-backup-form[aria-busy=true],#calendar-range-form[aria-busy=true]{cursor:progress}
+@media(max-width:480px){.transfer-summary>div{font-size:12px}.backup-buttons .button{white-space:normal;max-width:100%}}

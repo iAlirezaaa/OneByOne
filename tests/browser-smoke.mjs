@@ -34,6 +34,25 @@ try{
  await go('calendar','.calendar-grid');assert.ok(await page.locator('.calendar-day').count()>=29);await click('.calendar-day.current');await page.locator('#quick-day-form').waitFor();
  await go('report','[data-action=report-range]');await click('[data-action=sleep-edit]');await page.locator('#sleep-hours').fill('7');await page.locator('#sleep-minutes').fill('30');await submit('#sleep-form');assert.equal((await stored()).sleep[localDate()].minutes,450);
  await go('cost','#cost-form');await page.locator('#cost-minutes').fill('45');await page.locator('#cost-days').fill('5');await click('#cost-form button[type=submit]');assert.ok(await page.locator('.cost-values').innerText());assert.equal((await stored()).tasks.filter(t=>t.routineId).length,7);
+ // Calendar import and encrypted restore through real UI, using synthetic data.
+ await go('week','[data-action=calendar-import]');
+ const now=localDate(), compact=now.replaceAll('-','');
+ const ics=['BEGIN:VCALENDAR','VERSION:2.0','BEGIN:VEVENT','UID:browser-event-one','DTSTART:'+compact+'T110000','DTEND:'+compact+'T113000','SUMMARY:Calendar test','END:VEVENT','END:VCALENDAR'].join('\r\n');
+ const calFile={name:'calendar.ics',mimeType:'text/calendar',buffer:Buffer.from(ics)};
+ const beforeImport=(await stored()).tasks.length;
+ await page.locator('#calendar-file').setInputFiles(calFile);
+ await page.locator('#calendar-range-form').waitFor();await click('#calendar-range-form button[type=submit]');
+ await page.locator('#calendar-apply-form').waitFor();await submit('#calendar-apply-form');
+ assert.equal((await stored()).tasks.length,beforeImport+1);
+ await page.locator('#calendar-file').setInputFiles(calFile);
+ await page.locator('#calendar-range-form').waitFor();await click('#calendar-range-form button[type=submit]');
+ await page.locator('#calendar-apply-form').waitFor();assert.equal(await page.locator('#calendar-apply-form input[name=calendarItem]').count(),0);await click('#editor [data-action=close-dialog]');
+ await go('settings','[data-action=backup-encrypted]');
+ await click('[data-action=backup-encrypted]');await page.locator('#backup-password').fill('browser-test-passphrase');await page.locator('#backup-repeat').fill('browser-test-passphrase');
+ const downloadPromise=page.waitForEvent('download');await click('#encrypted-backup-form button[type=submit]');const encryptedDownload=await downloadPromise;
+ const filePath=await encryptedDownload.path();await page.locator('#editor').waitFor({state:'hidden'});assert.ok(filePath);
+ await page.locator('#import-file').setInputFiles(filePath);await page.locator('#decrypt-backup-form').waitFor();await page.locator('#decrypt-password').fill('browser-test-passphrase');await click('#decrypt-backup-form button[type=submit]');await page.locator('#restore-preview-form').waitFor();
+ assert.equal(await page.locator('#restore-prefer').inputValue(),'current');await submit('#restore-preview-form');assert.equal((await stored()).tasks.length,beforeImport+1);
  // Real same-origin tabs; reload after every save to verify persisted state.
  const tabs=await browser.newContext();
  const first=await tabs.newPage(),second=await tabs.newPage();
