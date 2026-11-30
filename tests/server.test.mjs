@@ -91,5 +91,5 @@ test('schema migration preserves previous workspace and creates checkout lock',a
  const u=old.createUser('migration@example.test','h');old.write(u.id,0,state('keep'));
  old.db.exec('DROP TABLE checkout_attempts; PRAGMA user_version=1;');old.close();
  const upgraded=openStore(path,dataKey);
- try{assert.equal(upgraded.db.prepare('PRAGMA user_version').get().user_version,2);assert.equal(upgraded.workspace(u.id).state.tasks[0].title,'keep');assert.equal(upgraded.q('SELECT count(*) AS n FROM checkout_attempts').n,0);}finally{upgraded.close();}
+ try{assert.equal(upgraded.db.prepare('PRAGMA user_version').get().user_version,3);assert.equal(upgraded.workspace(u.id).state.tasks[0].title,'keep');assert.equal(upgraded.q('SELECT count(*) AS n FROM checkout_attempts').n,0);}finally{upgraded.close();}
 });

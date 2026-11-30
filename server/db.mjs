@@ -26,8 +26,8 @@ export function openStore(path,key){
  if(path!==':memory:')mkdirSync(dirname(path),{recursive:true,mode:0o700});
  const db=new DatabaseSync(path);if(path!==':memory:')chmodSync(path,0o600);db.exec('PRAGMA foreign_keys=ON; PRAGMA busy_timeout=5000; PRAGMA journal_mode=WAL;');
  const version=db.prepare('PRAGMA user_version').get().user_version;
- if(version===0||version===1){db.exec('BEGIN IMMEDIATE');try{db.exec(readFileSync(new URL('./schema.sql',import.meta.url),'utf8'));db.exec('COMMIT');}catch(err){db.exec('ROLLBACK');db.close();throw err;}}
- else if(version!==2){db.close();throw new Error('Unsupported database schema');}
+ if(version===0||version===1||version===2){db.exec('BEGIN IMMEDIATE');try{db.exec(readFileSync(new URL('./schema.sql',import.meta.url),'utf8'));db.exec('COMMIT');}catch(err){db.exec('ROLLBACK');db.close();throw err;}}
+ else if(version!==3){db.close();throw new Error('Unsupported database schema');}
  const q=(s,...a)=>db.prepare(s).get(...a), run=(s,...a)=>db.prepare(s).run(...a), all=(s,...a)=>db.prepare(s).all(...a);
  const tx=f=>{db.exec('BEGIN IMMEDIATE');try{const v=f();db.exec('COMMIT');return v;}catch(e){db.exec('ROLLBACK');throw e;}};
  const context=(id,rev)=>'onebyone/workspace/'+id+'/'+rev;

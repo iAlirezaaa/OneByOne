@@ -139,12 +139,12 @@ try{
  await flow.locator('#day-focus-form input[name=focusTask]').first().check();
  await flow.locator('#day-focus-form button[type=submit]').click();
  await flow.locator('.flow-priority-row').first().waitFor();
- const row=flow.locator('[data-task]').first();
- await row.locator('[data-action=quick-task-open]').click();
+ const flowRow=flow.locator('[data-task]').first();
+ await flowRow.locator('[data-action=quick-task-open]').click();
  await flow.locator('#quick-time-minutes').fill('12');
  await flow.locator('#quick-time-form button[type=submit]').click();
  await flow.waitForFunction(()=>JSON.parse(localStorage.getItem('hades.onebyone.v1')).tasks[0].actual===12);
- await row.locator('[data-action=toggle-task]').click();
+ await flowRow.locator('[data-action=toggle-task]').click();
  await flow.waitForFunction(()=>JSON.parse(localStorage.getItem('hades.onebyone.v1')).tasks[0].done);
  assert.equal(await flow.locator('.flow-priority-row .task-checkbox').getAttribute('aria-pressed'),'true');
  await flow.goto(base+'#/settings');await flow.locator('#setting-motion').selectOption('off');await flow.locator('#settings-form button[type=submit]').click();

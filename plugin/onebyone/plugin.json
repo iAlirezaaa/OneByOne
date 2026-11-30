@@ -1,0 +1,17 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "onebyone",
+  "version": "0.1.0",
+  "description": "Read OneByOne plans and capture approved tasks in a connected workspace.",
+  "author": {
+    "name": "HADES"
+  },
+  "homepage": "https://ialirezaaa.github.io/OneByOne/",
+  "repository": "https://github.com/iAlirezaaa/OneByOne",
+  "keywords": [
+    "planning",
+    "tasks",
+    "time-management",
+    "persian"
+  ]
+}

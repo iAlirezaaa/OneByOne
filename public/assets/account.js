@@ -11,9 +11,9 @@ function base(){
 const btn=(label,action,kind='secondary',extra='')=>'<button type="button" class="button '+kind+' small" data-action="'+action+'" '+extra+'>'+label+'</button>';
 export function createAccount({readState,previewRestore,notify,changed}){
  let api=null;try{api=base();}catch{}
- let config=null,session=null,entitlement=null,history=[],catalog=null,revision=null,busy=false,register=false,message='';
+ let config=null,session=null,entitlement=null,history=[],catalog=null,chatgptLink=null,revision=null,busy=false,register=false,message='';
  function update(){changed();}
- function clear(){session=null;entitlement=null;history=[];catalog=null;revision=null;}
+ function clear(){session=null;entitlement=null;history=[];catalog=null;chatgptLink=null;revision=null;}
  async function request(path,method='GET',data){
   if(!api)throw new Error('سرور هنوز تنظیم نشده است.');
   const headers={Accept:'application/json'};if(session)headers.Authorization='Bearer '+session.token;if(data!==undefined)headers['Content-Type']='application/json';
@@ -34,6 +34,7 @@ export function createAccount({readState,previewRestore,notify,changed}){
   const me=await request('/me');entitlement=me.entitlement;
   const w=await request('/workspace');revision=w.revision;
   const b=await request('/backups');history=b.items;
+  chatgptLink=config?.mcpEnabled?await request('/chatgpt/link'):null;
   catalog=null;if(!launchConfig.native&&config?.billingMode==='test'){try{catalog=await request('/billing/catalog');}catch{catalog=null;}}
  }
  async function perform(fn){
@@ -53,6 +54,8 @@ export function createAccount({readState,previewRestore,notify,changed}){
   }else{
    html+='<p dir="ltr" class="account-email">'+e(session.user.email)+'</p><p>نسخهٔ سرور: '+(revision===null?'—':fa(revision))+' · طرح '+(entitlement?.plan==='free'?'رایگان':entitlement?'پلاس آزمایشی':'—')+'</p><p class="field-help">این مرورگر فضای محلی مشترک دارد. قبل از ارسال، مطمئن شو داده‌ها متعلق به همین حساب‌اند. همگام‌سازی خودکار هنوز فعال نیست.</p><div class="backup-buttons">'+btn('ذخیره نسخه در سرور','account-save','primary',disabled)+btn('بررسی آخرین نسخه','account-load','secondary',disabled)+btn('به‌روزرسانی وضعیت','account-refresh','secondary',disabled)+btn('خروج از حساب','account-logout','secondary',disabled)+'</div>';
    if(history.length){html+='<details class="account-history"><summary>تاریخچهٔ پشتیبان ('+fa(history.length)+')</summary>';for(const v of history){html+='<div class="account-row"><span>نسخهٔ '+fa(v.revision)+' · '+e(new Intl.DateTimeFormat('fa-IR',{dateStyle:'short',timeStyle:'short'}).format(new Date(v.created_at)))+'</span>'+btn('پیش‌نمایش','account-version','secondary','data-id="'+v.revision+'" '+disabled)+'</div>';}html+='</details>';}
+   html+='<h3>اتصال به ChatGPT</h3><p class="field-help">'+(chatgptLink?.linked?'حساب متصل است. '+(chatgptLink.writeEnabled?'ثبت کار فقط با مجوز نوشتن ممکن است.':'اتصال فقط خواندنی است.'):config.mcpEnabled?'برای اتصال آزمایشی حساب باید ابتدا هویت OAuth تأیید و توسط مدیر پیوند داده شود.':'پلاگین آمادهٔ توسعه است؛ سرور اتصال هنوز فعال نشده.')+'</p>';
+   if(chatgptLink?.linked)html+=btn('قطع اتصال ChatGPT','account-chatgpt-revoke','secondary',disabled);
    html+='<h3>OneByOne Plus</h3><p>طرح اولیه: تاریخچهٔ ۳۰ نسخه به‌جای ۷ نسخهٔ رایگان. ابزارهای محلی موجود رایگان می‌مانند.</p>';
    if(launchConfig.native){html+='<p class="field-help">خرید درون‌برنامه‌ای فروشگاه هنوز متصل نیست. پرداخت وب داخل اپ فعال نمی‌شود.</p>';}
    else if(config.billingMode==='test'){
@@ -73,6 +76,7 @@ export function createAccount({readState,previewRestore,notify,changed}){
   return perform(async()=>{
    if(!session)throw new Error('ابتدا وارد حساب شو.');
    if(name==='account-refresh'){await refresh();message='وضعیت حساب به‌روز شد.';}
+   else if(name==='account-chatgpt-revoke'){if(!confirm('دسترسی پلاگین ChatGPT به این حساب قطع شود؟'))return;await request('/chatgpt/revoke','POST');await refresh();message='اتصال ChatGPT قطع شد.';}
    else if(name==='account-logout'){try{await request('/logout','POST');}finally{clear();}message='از حساب خارج شدی. اطلاعات محلی حذف نشده‌اند.';}
    else if(name==='account-load'||name==='account-version'){
     if(name==='account-version'&&!/^[1-9]\d*$/.test(String(id)))throw new Error('نسخه معتبر نیست.');

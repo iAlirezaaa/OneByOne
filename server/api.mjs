@@ -5,6 +5,7 @@ import {fileURLToPath,pathToFileURL} from 'node:url';
 import {timingSafeEqual,createHash} from 'node:crypto';
 import {openStore,keyFrom,passwordHash,verifyPassword} from './db.mjs';
 import {makeBilling} from './billing.mjs';
+import {makeMcp} from './mcp.mjs';
 import {normalizeState,SCHEMA} from '../public/assets/core.js';
 const ROOT=fileURLToPath(new URL('../public/',import.meta.url));
 const TYPES={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8','.webmanifest':'application/manifest+json','.svg':'image/svg+xml','.png':'image/png','.woff2':'font/woff2','.ttf':'font/ttf','.pdf':'application/pdf','.xlsx':'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet','.zip':'application/zip'};
@@ -42,12 +43,14 @@ export function createApp({env=process.env,store,transport=fetch,staticDir=ROOT}
   const now=Date.now();if(buckets.size>5000){for(const [k,v] of buckets)if(v.until<=now)buckets.delete(k);if(buckets.size>5000)fail(429,'rate_limit');}
   const prev=buckets.get(key);const b=prev&&prev.until>now?prev:{count:0,until:now+windowMs};b.count++;buckets.set(key,b);if(b.count>limit)fail(429,'rate_limit');
  }
+ const mcp=makeMcp({env,store,transport,throttle});
  const dummyHash='00000000000000000000000000000000:'+('00'.repeat(64));
  return createServer(async(req,res)=>{
   const send=(status,data)=>{res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});res.end(JSON.stringify(data));};
   res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('X-Frame-Options','DENY');
   try{
    const url=new URL(req.url,'http://localhost'),p=url.pathname,method=req.method;
+   if(await mcp.handle(req,res,p,json,send))return;
    if(p==='/assets/launch-config.js'&&(method==='GET'||method==='HEAD')){res.writeHead(200,{'Content-Type':'text/javascript; charset=utf-8','Cache-Control':'no-store'});return res.end(method==='HEAD'?undefined:'export const launchConfig={native:false,enabled:true,apiOrigin:""};\n');}
    if(!p.startsWith('/api/v1/')){
     if(method!=='GET'&&method!=='HEAD')return send(405,{error:'method_not_allowed'});
@@ -61,8 +64,8 @@ export function createApp({env=process.env,store,transport=fetch,staticDir=ROOT}
    if(origin&&!origins.has(origin))return send(403,{error:'origin_denied'});
    if(origin){res.setHeader('Access-Control-Allow-Origin',origin);res.setHeader('Vary','Origin');}
    if(method==='OPTIONS'){res.writeHead(204,{'Access-Control-Allow-Methods':'GET,POST,PUT,OPTIONS','Access-Control-Allow-Headers':'Authorization,Content-Type','Cache-Control':'no-store'});return res.end();}
-   if(p==='/api/v1/health'&&method==='GET')return send(200,{ok:true,schema:2});
-   if(p==='/api/v1/config'&&method==='GET')return send(200,{account:true,pilot:allowSignup,billingMode:billing.enabled?'test':'disabled',nativeBilling:false});
+   if(p==='/api/v1/health'&&method==='GET')return send(200,{ok:true,schema:3});
+   if(p==='/api/v1/config'&&method==='GET')return send(200,{account:true,pilot:allowSignup,billingMode:billing.enabled?'test':'disabled',nativeBilling:false,mcpEnabled:mcp.enabled});
    if(p==='/api/v1/billing/webhook'&&method==='POST'){
     const raw=await body(req,512*1024);const result=await billing.webhook(raw,req.headers['stripe-signature']);return send(result.status,{ok:result.status===200});
    }
@@ -84,6 +87,8 @@ export function createApp({env=process.env,store,transport=fetch,staticDir=ROOT}
    const token=String(req.headers.authorization||'').match(/^Bearer ([a-f0-9]{64})$/)?.[1],user=token&&store.session(token);
    if(!user)fail(401,'authentication_required');
    throttle('user:'+user.id,180);
+   if(p==='/api/v1/chatgpt/link'&&method==='GET')return send(200,mcp.linkInfo(user));
+   if(p==='/api/v1/chatgpt/revoke'&&method==='POST'){store.run('DELETE FROM mcp_identities WHERE user_id=?',user.id);return send(200,{ok:true});}
    if(p==='/api/v1/me'&&method==='GET')return send(200,{user,entitlement:store.entitlement(user.id)});
    if(p==='/api/v1/logout'&&method==='POST'){store.revoke(token);return send(200,{ok:true});}
    if(p==='/api/v1/workspace'&&method==='GET')return send(200,store.workspace(user.id)||{revision:0,state:null,updatedAt:null});

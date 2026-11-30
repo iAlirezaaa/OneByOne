@@ -37,4 +37,9 @@ CREATE TABLE IF NOT EXISTS checkout_attempts (
  attempt_id TEXT NOT NULL, plan TEXT NOT NULL CHECK(plan IN ('monthly','yearly')),
  expires_at INTEGER NOT NULL, checkout_url TEXT NOT NULL DEFAULT ''
 );
-PRAGMA user_version=2;
+CREATE TABLE IF NOT EXISTS mcp_identities (
+ issuer TEXT NOT NULL, subject TEXT NOT NULL, user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ allow_write INTEGER NOT NULL DEFAULT 0 CHECK(allow_write IN (0,1)), created_at INTEGER NOT NULL,
+ PRIMARY KEY(issuer,subject), UNIQUE(user_id)
+);
+PRAGMA user_version=3;

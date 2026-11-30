@@ -9,7 +9,7 @@ const AAD='onebyone/database-backup/v1';
 function validate(path){
  const db=new DatabaseSync(path,{readOnly:true});
  try{if(db.prepare('PRAGMA integrity_check').get().integrity_check!=='ok')throw new Error('Database integrity check failed');
- if(![1,2].includes(db.prepare('PRAGMA user_version').get().user_version))throw new Error('Unsupported database version');}finally{db.close();}
+ if(![1,2,3].includes(db.prepare('PRAGMA user_version').get().user_version))throw new Error('Unsupported database version');}finally{db.close();}
 }
 export async function createBackup(source,destination,key){
  const dir=await mkdtemp(join(tmpdir(),'onebyone-db-'));const tmp=join(dir,'snapshot.sqlite');

@@ -18,3 +18,5 @@ mobile/ios/
 *.sqlite
 *.sqlite-*
 *.onebyone-db
+
+dist-plugin/
