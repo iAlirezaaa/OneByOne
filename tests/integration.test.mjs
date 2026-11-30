@@ -26,7 +26,7 @@ test('habit associations persist through backups and follow project goal changes
  assert.equal(cleanHabit({title:'legacy'}).association,'');assert.equal(cleanHabit({title:'bad',association:'x:bad'}).association,'');
 });
 test('archived habits do not enter current goal progress',()=>{
- const s=state();s.habits[0].archived=true;assert.equal(relatedHabits(s,'goal','g').length,1);
+ const s=state();s.habits[0].archived=true;assert.equal(relatedHabits(s,'goal','g').length,1);s.projects[0].status='archived';assert.equal(relatedHabits(s,'goal','g').length,0);
 });
 test('global search traverses goals, projects, linked habits, tasks and routines without private mood or sleep notes',()=>{
  const s=state();
@@ -73,4 +73,10 @@ test('new linked and search UI escapes labels and exposes actual actions',()=>{
  const views=[associationPicker(s,s.habits[0],ui),linkedHabitCard(s,'goal','g',d,ui),integratedReview(s,d,ui),searchResults(s,'img',ui)];
  for(const html of views){assert.ok(!html.includes('<img'));assert.ok(html.includes('&lt;img'));}
  assert.ok(views[1].includes('data-action="linked-habit-new"'));assert.ok(views[3].includes('data-action="unified-select"'));
+});
+
+test('linked habit filters support a relationship and normalized label search',async()=>{
+ const {filterHabits}=await import('../public/assets/rhythm.js');const s=state();
+ const r=filterHabits(s.habits,{query:'يادگيري زبان',allowedIds:new Set(['hp']),linkNames:new Map([['hp','یادگیری زبان']])});
+ assert.equal(r.total,1);assert.equal(r.items[0].id,'hp');
 });

@@ -224,6 +224,8 @@ document.addEventListener('click',event=>{if(document.body.classList.contains('m
   case 'custom-duration':showDialog(`${dialogHeader('زمان تمرکزِ خودت.')}<form id="duration-form"><label for="custom-minutes">دقیقه</label><input id="custom-minutes" type="number" name="minutes" min="1" max="180" value="${state.settings.focusMinutes}" required><p class="field-help">تغییر مدت، از نوبت بعد اعمال می‌شود.</p><div class="dialog-footer"><button class="button primary" type="submit">ذخیرهٔ مدت</button></div></form>`);break;
   case 'add-habit':habitEditor();break;
   case 'linked-habit-new':habitEditor('',el.dataset.association||'');break;
+  case 'linked-habit-filter':habitOptions={query:'',archived:false,page:0,association:el.dataset.association};if(route()==='habits')render();else navigate('habits');break;
+  case 'linked-habit-clear':habitOptions={query:'',archived:false,page:0};render();break;
   case 'edit-habit':habitEditor(id);break;
   case 'goal-new':editGoal();break;
   case 'goal-edit':editGoal(id);break;
@@ -241,7 +243,7 @@ document.addEventListener('click',event=>{if(document.body.classList.contains('m
   case 'sleep-delete':{const d=el.dataset.date;if(state.sleep[d]&&confirm('ثبت خواب این روز حذف شود؟')){const log={...state.sleep};delete log[d];if(saveRhythm('sleep',log)){editor.close();render();}}break;}
   case 'rhythm-log':{const h=state.habits.find(x=>x.id===id),d=el.dataset.date;if(!h||h.archived||d>localDate())break;if(h.kind==='amount'){amountEditor(id,d);break;}const updated=logHabit(h,d);if(updated&&saveRhythm('habits',state.habits.map(x=>x.id===id?updated:x)))render();break;}
   case 'habit-bulk':bulkEditor();break;
-  case 'habit-filter':habitOptions={...habitOptions,archived:el.dataset.value==='true',page:0};render();break;
+  case 'habit-filter':habitOptions={...habitOptions,association:'',archived:el.dataset.value==='true',page:0};render();break;
   case 'habit-page':habitOptions={...habitOptions,page:habitOptions.page+Number(el.dataset.value)};render();break;
   case 'habit-archive':{const h=state.habits.find(x=>x.id===id);if(h&&saveRhythm('habits',state.habits.map(x=>x.id===id?{...x,archived:!x.archived}:x))){editor.close();render();toast(h.archived?'عادت دوباره فعال شد.':'عادت آرشیو شد؛ سوابق محفوظ‌اند.');}break;}
   case 'habit-amount-clear':{const h=state.habits.find(x=>x.id===id),updated=logHabit(h,el.dataset.date,null);if(updated&&saveRhythm('habits',state.habits.map(x=>x.id===id?updated:x))){editor.close();render();}break;}

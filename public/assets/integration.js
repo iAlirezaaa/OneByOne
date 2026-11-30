@@ -16,7 +16,7 @@ export function habitLink(state,h){
 }
 
 export function relatedHabits(state,kind,id){
- return state.habits.filter(h=>{if(h.archived)return false;const l=habitLink(state,h);return kind==='goal'?l.goal?.id===id:l.project?.id===id;});
+ return state.habits.filter(h=>{if(h.archived)return false;const l=habitLink(state,h);return kind==='goal'?l.goal?.id===id&&l.project?.status!=='archived':l.project?.id===id;});
 }
 
 export function taskSearchMatch(state,t,query){
@@ -71,7 +71,7 @@ export function linkedHabitCard(state,kind,id,date,ui){
  const {e,fa,button,icon}=ui,hs=relatedHabits(state,kind,id),ds=new Set(weekDates(date,state.settings.weekStart).filter(d=>d<=localDate()));
  const item=kind==='goal'?state.goals.find(g=>g.id===id):state.projects.find(p=>p.id===id);
  const assoc=(kind==='goal'?'g:':'p:')+id;
- return `<div class="linked-habits"><div class="linked-heading"><strong>عادت‌های مرتبط</strong>${item?.status==='active'?button(icon('plus')+'عادت','linked-habit-new','quiet small',`data-association="${e(assoc)}"`):''}</div>${hs.length?hs.slice(0,5).map(h=>`<button class="linked-habit-row" data-action="edit-habit" data-id="${e(h.id)}"><span>${e(h.title)}</span><small>${fa(h.dates.filter(d=>ds.has(d)).length)} / ${fa(h.target)} روز این هفته</small></button>`).join(''):'<p class="small-caption">هنوز عادتی متصل نشده است.</p>'}${hs.length>5?`<a class="text-link" href="#/habits">مشاهدهٔ همهٔ ${fa(hs.length)} عادت مرتبط در صفحهٔ عادت‌ها</a>`:''}</div>`;
+ return `<div class="linked-habits"><div class="linked-heading"><strong>عادت‌های مرتبط · هفتهٔ انتخاب‌شده</strong>${item?.status==='active'?button(icon('plus')+'عادت','linked-habit-new','quiet small',`data-association="${e(assoc)}"`):''}</div>${hs.length?hs.slice(0,5).map(h=>`<button class="linked-habit-row" data-action="edit-habit" data-id="${e(h.id)}"><span>${e(h.title)}</span><small>${fa(h.dates.filter(d=>ds.has(d)).length)} / ${fa(h.target)} روز این هفته</small></button>`).join(''):'<p class="small-caption">هنوز عادتی متصل نشده است.</p>'}${hs.length>5?`${button('دیدن همهٔ '+fa(hs.length)+' عادت مرتبط','linked-habit-filter','secondary small',`data-association="${e(assoc)}"`)}`:''}</div>`;
 }
 
 export function integratedReview(state,date,ui){
