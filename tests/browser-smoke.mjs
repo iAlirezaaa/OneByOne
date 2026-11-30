@@ -34,6 +34,24 @@ try{
  await go('calendar','.calendar-grid');assert.ok(await page.locator('.calendar-day').count()>=29);await click('.calendar-day.current');await page.locator('#quick-day-form').waitFor();
  await go('report','[data-action=report-range]');await click('[data-action=sleep-edit]');await page.locator('#sleep-hours').fill('7');await page.locator('#sleep-minutes').fill('30');await submit('#sleep-form');assert.equal((await stored()).sleep[localDate()].minutes,450);
  await go('cost','#cost-form');await page.locator('#cost-minutes').fill('45');await page.locator('#cost-days').fill('5');await click('#cost-form button[type=submit]');assert.ok(await page.locator('.cost-values').innerText());assert.equal((await stored()).tasks.filter(t=>t.routineId).length,7);
+ // Persian date selector: direct Persian typing, invalid dates, clear, and calendar views.
+ await go('today','#quick-day-form');
+ await click('.page-heading [data-action=pick-date]');
+ await click('#date-form .jalali-trigger');
+ await page.locator('#jump-date-jtext').fill('۱۴۰۴/۱۲/۳۰');
+ await click('#date-form [data-jalali=direct]');
+ assert.ok((await page.locator('#date-form .jalali-error').innerText()).includes('معتبر'));
+ await page.locator('#jump-date-jtext').fill('۱۴۰۵/۰۹/۱۰');await click('#date-form [data-jalali=direct]');
+ assert.equal(await page.locator('#jump-date').inputValue(),'2026-12-01');await submit('#date-form');
+ await click('.topbar-actions [data-action=add-task]');await page.locator('#task-title').fill('Persian date test');
+ await page.locator('#task-date').locator('..').locator('.jalali-trigger').click();
+ await click('#task-form [data-jalali=clear]');assert.equal(await page.locator('#task-date').inputValue(),'');
+ await page.locator('#task-date').locator('..').locator('.jalali-trigger').click();
+ await page.locator('#task-date-jtext').fill('۱۴۰۵/۰۹/۱۰');await click('#task-form [data-jalali=direct]');
+ await submit('#task-form');assert.equal((await stored()).tasks.find(t=>t.title==='Persian date test').date,'2026-12-01');
+ await go('calendar','.calendar-grid');await click('[data-action=calendar-mode][data-value=year]');assert.equal(await page.locator('.calendar-month-card').count(),12);
+ await click('.calendar-month-card.current');await page.locator('.calendar-grid').waitFor();assert.ok(await page.locator('.calendar-day').count()>=29);
+ await go('today','#quick-day-form');await click('[data-action=go-today]');
  // Calendar import and encrypted restore through real UI, using synthetic data.
  await go('week','[data-action=calendar-import]');
  const now=localDate(), compact=now.replaceAll('-','');

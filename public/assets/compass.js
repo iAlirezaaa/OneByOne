@@ -1,20 +1,8 @@
 import { validDate, localDate, shiftDate, weekDates, dailyMetrics, cleanTask, uid } from './core.js';
 import { linkedHabitCard } from './integration.js';
 
-export function persianParts(date){
- const parts=new Intl.DateTimeFormat('en-US-u-ca-persian-nu-latn',{year:'numeric',month:'numeric',day:'numeric'}).formatToParts(new Date(date+'T12:00:00'));
- return Object.fromEntries(parts.filter(p=>['year','month','day'].includes(p.type)).map(p=>[p.type,Number(p.value)]));
-}
-
-export function persianMonth(date,firstWeekday=6){
- if(!validDate(date))return null;
- const first=shiftDate(date,1-persianParts(date).day);
- const p=persianParts(first);
- const days=[];
- for(let i=0;i<32;i++){const d=shiftDate(first,i);if(persianParts(d).month!==p.month)break;days.push(d);}
- const offset=(new Date(first+'T12:00:00').getDay()-firstWeekday+7)%7;
- return {first,days,offset,previous:shiftDate(first,-1),next:shiftDate(first,days.length),year:p.year,month:p.month};
-}
+import {persianParts,persianMonth,persianYearMonths,MONTH_NAMES} from './jalali.js';
+export {persianParts,persianMonth} from './jalali.js';
 
 export function occurs(rule,date){
  if(!validDate(date)||date<rule.startDate||(rule.endDate&&date>rule.endDate))return false;
@@ -123,11 +111,28 @@ export function routineForm(state,r,ui){
  return `${dialogHeader(r.id?'ویرایش تکرار':'کار تکرارشونده')}<form id="routine-form" data-id="${e(r.id)}"><label for="routine-title">نام کار</label><input id="routine-title" name="title" maxlength="180" value="${e(r.title)}" required><label for="routine-cadence">هر چند وقت؟</label><select id="routine-cadence" name="cadence">${[['daily','روزانه'],['weekly','هفتگی، در روز تاریخ شروع'],['monthly','ماهانه، روز شمسی تاریخ شروع']].map(([v,l])=>`<option value="${v}" ${r.cadence===v?'selected':''}>${l}</option>`).join('')}</select><div class="form-grid"><div><label for="routine-startdate">از تاریخ</label><input id="routine-startdate" name="startDate" type="date" value="${e(r.startDate)}" required></div><div><label for="routine-enddate">تا تاریخ (اختیاری)</label><input id="routine-enddate" name="endDate" type="date" value="${e(r.endDate)}"></div><div><label for="routine-start">ساعت (اختیاری)</label><input id="routine-start" name="start" type="time" value="${e(r.start)}"></div><div><label for="routine-estimate">دقیقه</label><input id="routine-estimate" name="estimate" type="number" min="5" max="720" value="${r.estimate}" required></div></div>${projectPicker(state,r.projectId,ui)}<label for="routine-next">قدم اول (اختیاری)</label><input id="routine-next" name="next" maxlength="250" value="${e(r.next)}"><p class="field-help">تغییرات فقط روی کارهای جدید اثر می‌گذارند. اگر ماه کوتاه‌تر باشد، تکرار در آخرین روز ماه انجام می‌شود.</p><p id="routine-error" class="form-error" role="alert"></p><div class="dialog-footer">${button('انصراف','close-dialog','quiet')}<button type="submit" class="button primary">ذخیره</button></div></form>`;
 }
 
-export function calendarView(state,date,ui){
- const {heading,button,icon,e,fa,dateLabel}=ui,m=persianMonth(date,state.settings.weekStart);
- const names=['یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه','شنبه'],byDate=new Map();
- for(const t of state.tasks){if(t.date>=m.first&&t.date<m.next){if(!byDate.has(t.date))byDate.set(t.date,[]);byDate.get(t.date).push(t);}}
- return `${heading('تقویم شمسی','ماه من',dateLabel(m.first,{year:'numeric',month:'long',day:undefined,weekday:undefined}),button('ماه قبل','month-prev','secondary small')+button('ماه بعد','month-next','secondary small')+button('امروز','go-today','quiet small'))}<section class="panel calendar-panel"><div class="calendar-grid">${Array.from({length:7},(_,i)=>`<span class="calendar-weekday">${names[(state.settings.weekStart+i)%7]}</span>`).join('')}${Array.from({length:m.offset},()=>'<span aria-hidden="true" class="calendar-blank"></span>').join('')}${m.days.map(d=>{const ts=byDate.get(d)||[],open=ts.filter(t=>!t.done).length,capacity=Math.floor((state.dailyCapacity[d]??state.settings.capacity)*(1-state.settings.buffer/100));return `<button class="calendar-day ${d===localDate()?'current':''}" data-action="open-day" data-date="${d}" aria-label="${dateLabel(d)}؛ ${fa(open)} کار باز"><strong>${fa(persianParts(d).day)}</strong>${ts.length?`<span>${fa(open)} باز / ${fa(ts.length)}</span><small>${fa(ts.reduce((n,t)=>n+t.estimate,0))} از ${fa(capacity)} دقیقه</small>`:'<span class="small-caption">—</span>'}</button>`;}).join('')}</div></section><p class="small-caption">روی هر روز بزن تا جزئیات و کارهای آن را ببینی.</p>`;
+export function calendarView(state,date,ui,mode='month'){
+ const {heading,button,fa,dateLabel,e}=ui,m=persianMonth(date,state.settings.weekStart);
+ const names=['یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه','شنبه'];
+ const byDate=new Map();
+ for(const t of state.tasks){if(!t.date)continue;if(!byDate.has(t.date))byDate.set(t.date,[]);byDate.get(t.date).push(t);}
+ const modeBar=`<div class="calendar-modebar"><div class="segmented" role="group" aria-label="نمای تقویم">${[['month','ماه'],['year','سال']].map(([id,label])=>`<button type="button" data-action="calendar-mode" data-value="${id}" class="${mode===id?'selected':''}" aria-pressed="${mode===id}">${label}</button>`).join('')}</div>${button('انتخاب تاریخ شمسی','pick-date','secondary small')}${button('ورود تقویم','calendar-import','quiet small')}</div>`;
+ if(mode==='year'){
+  const months=persianYearMonths(m.year,state.settings.weekStart);
+  const monthCards=months.map(month=>{
+   let planned=0,total=0,done=0;
+   for(const day of month.days){const ts=byDate.get(day)||[];total+=ts.length;done+=ts.filter(t=>t.done).length;planned+=ts.reduce((sum,t)=>sum+t.estimate,0);}
+   return `<button class="calendar-month-card ${m.month===month.month?'current':''}" data-action="calendar-open-month" data-date="${month.first}" aria-label="${MONTH_NAMES[month.month-1]} ${fa(m.year)}؛ ${fa(total)} کار"><strong>${MONTH_NAMES[month.month-1]}</strong><small>${fa(done)} از ${fa(total)} کار انجام شده</small><span>${fa(Math.round(planned/60*10)/10)} ساعت برنامه</span><i style="--month-progress:${total?done/total*100:0}%"></i></button>`;
+  }).join('');
+  return `${heading('تقویم شمسی','سال من',fa(m.year),button('سال قبل','calendar-year-prev','secondary small')+button('سال بعد','calendar-year-next','secondary small')+button('امروز','go-today','quiet small'))}${modeBar}<section class="panel calendar-year-panel"><div class="calendar-year-grid">${monthCards||'<p>سال خارج از بازهٔ انتخابگر است؛ با نمای ماه ادامه بده.</p>'}</div></section><p class="small-caption">ماه را انتخاب کن تا برنامهٔ روزهای آن را ببینی. آمار بر اساس تاریخ کارهاست.</p>`;
+ }
+ let total=0,done=0,planned=0;
+ const days=m.days.map(d=>{
+  const ts=byDate.get(d)||[],open=ts.filter(t=>!t.done).length,minutes=ts.reduce((n,t)=>n+t.estimate,0),capacity=Math.floor((state.dailyCapacity[d]??state.settings.capacity)*(1-state.settings.buffer/100));
+  total+=ts.length;done+=ts.length-open;planned+=minutes;
+  return `<button class="calendar-day ${d===localDate()?'current':''} ${d===date?'selected-day':''}" data-action="open-day" data-date="${d}" aria-label="${dateLabel(d)}؛ ${fa(open)} کار باز"><strong>${fa(persianParts(d).day)}</strong>${ts.length?`<span>${fa(open)} باز / ${fa(ts.length)}</span><small class="${minutes>capacity?'warning-text':''}">${fa(minutes)} از ${fa(capacity)} دقیقه</small>`:'<span class="small-caption">—</span>'}</button>`;
+ }).join('');
+ return `${heading('تقویم شمسی','ماه من',MONTH_NAMES[m.month-1]+' '+fa(m.year),button('ماه قبل','month-prev','secondary small')+button('ماه بعد','month-next','secondary small')+button('امروز','go-today','quiet small'))}${modeBar}<p class="small-caption calendar-month-summary">${fa(done)} از ${fa(total)} کار تکمیل شده · ${fa(Math.round(planned/60*10)/10)} ساعت برنامهٔ ماه</p><section class="panel calendar-panel"><div class="calendar-grid">${Array.from({length:7},(_,i)=>`<span class="calendar-weekday">${names[(state.settings.weekStart+i)%7]}</span>`).join('')}${Array.from({length:m.offset},()=>'<span aria-hidden="true" class="calendar-blank"></span>').join('')}${days}</div></section><p class="small-caption">روی هر روز بزن تا جزئیات و کارهای آن را ببینی.</p>`;
 }
 
 export function sleepCard(state,date,ui){

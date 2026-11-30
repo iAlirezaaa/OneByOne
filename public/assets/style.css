@@ -233,3 +233,41 @@
 @media(max-width:980px){.day-secondary{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){.metrics-strip{grid-template-columns:repeat(2,minmax(0,1fr))}.metrics-strip>div{min-width:0}.metrics-strip strong{white-space:normal;overflow-wrap:anywhere}.guide-inputs,.guide-inputs>div{min-width:0}.guide-inputs .segmented{max-width:100%}.page-heading>div{min-width:0;max-width:100%}}
 @media(max-width:480px){.day-secondary{grid-template-columns:minmax(0,1fr)}.day-secondary>*{grid-column:1/-1}.next-step-bottom>span{min-width:0;flex-wrap:wrap}.task-toolbar .segmented{max-width:100%;flex-wrap:wrap}}
+
+/* OneByOne 1.7 — Persian calendar, consistent date entry */
+.jalali-field{min-width:0;display:grid;gap:6px;width:100%;position:relative}
+.jalali-field [hidden]{display:none!important}
+.jalali-trigger{display:flex;justify-content:space-between;align-items:center;text-align:right;gap:8px;padding:12px 13px;width:100%;min-width:0;background:var(--bg);border:1px solid var(--line);border-radius:9px;min-height:46px;font-size:13px;overflow-wrap:anywhere}
+.jalali-trigger:after{content:'▾';color:var(--muted);flex-shrink:0}
+.jalali-trigger[aria-expanded=true]{border-color:var(--accent)}
+.jalali-panel{display:grid;gap:10px;border:1px solid var(--line);background:var(--surface-2);border-radius:10px;padding:10px;min-width:0}
+.jalali-top,.jalali-footer{display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap}
+.jalali-top>button,.jalali-footer>button,.jalali-direct button{border:1px solid var(--line);background:var(--bg);border-radius:7px;padding:5px 8px;min-height:34px;font-size:12px}
+.jalali-top>strong{font-size:12px;flex:1;text-align:center;min-width:0;overflow-wrap:anywhere}
+.jalali-selects{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:5px;min-width:0}
+.jalali-panel input,.jalali-panel select{width:100%;min-width:0;padding:7px 8px;min-height:36px;font-size:12px}
+.jalali-panel select{padding-left:23px;background-position:left 4px center}
+.jalali-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;text-align:center;min-width:0}
+.jalali-weekday{font-size:10px;color:var(--muted);padding:3px 0}
+.jalali-day{background:var(--bg);border:1px solid transparent;border-radius:6px;min-width:0;min-height:30px;padding:2px 0;display:grid;place-items:center;font-size:12px}
+.jalali-day:hover,.jalali-day.is-today{border-color:var(--accent)}
+.jalali-day.is-selected{background:var(--accent);color:#fff}
+.jalali-day:disabled{opacity:.25}
+.jalali-direct{min-width:0}
+.jalali-direct>label{font-size:11px!important;margin:0 0 4px!important}
+.jalali-direct>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px}
+.jalali-direct input{direction:ltr;text-align:center}
+.jalali-error{display:block;color:var(--accent-light);font-size:11px;margin-top:5px}
+.jalali-fallback{justify-self:start;color:var(--muted);font-size:11px;padding:2px 0;min-height:24px;text-decoration:underline;text-underline-offset:3px}
+.calendar-modebar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.calendar-month-summary{margin:0 0 10px}
+.calendar-day.selected-day{box-shadow:inset 0 0 0 1px var(--accent)}
+.calendar-year-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:18px}
+.calendar-month-card{display:flex;flex-direction:column;align-items:flex-start;gap:7px;min-width:0;min-height:124px;padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--bg);text-align:right;overflow-wrap:anywhere}
+.calendar-month-card.current,.calendar-month-card:hover{border-color:var(--accent)}
+.calendar-month-card strong{font-size:17px}
+.calendar-month-card small,.calendar-month-card span{font-size:12px;color:var(--muted)}
+.calendar-month-card i{height:5px;width:100%;border-radius:5px;background:linear-gradient(to left,var(--accent) var(--month-progress),var(--surface-3) var(--month-progress));margin-top:5px}
+#editor .form-grid>div{min-width:0}
+@media(max-width:760px){.calendar-year-grid{grid-template-columns:repeat(2,minmax(0,1fr));padding:12px;gap:8px}.calendar-month-card{padding:10px}.calendar-month-card strong{font-size:15px}}
+@media(max-width:480px){#editor .form-grid:has(.jalali-field){grid-template-columns:minmax(0,1fr)}.jalali-day{min-height:34px}.jalali-panel{padding:10px}.calendar-modebar .button{white-space:normal}.calendar-modebar{gap:6px}}

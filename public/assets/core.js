@@ -11,7 +11,7 @@ export function validDate(value) { if (!/^\d{4}-\d{2}-\d{2}$/.test(value || ''))
 export function shiftDate(value, days) { const d = new Date(value + 'T12:00:00'); d.setDate(d.getDate() + days); return localDate(d); }
 export function weekStart(value, startDay = 6) { const weekday = new Date(value + 'T12:00:00').getDay(); return shiftDate(value, -((weekday - startDay + 7) % 7)); }
 export function weekDates(value, startDay = 6) { const start = weekStart(value, startDay); return Array.from({length:7}, (_,i) => shiftDate(start,i)); }
-export function dateLabel(value, options = {}) { return new Intl.DateTimeFormat('fa-IR', { weekday:'long', month:'long', day:'numeric', ...options }).format(new Date(value+'T12:00:00')); }
+export function dateLabel(value, options = {}) { return new Intl.DateTimeFormat('fa-IR-u-ca-persian', { weekday:'long', month:'long', day:'numeric', ...options }).format(new Date(value+'T12:00:00')); }
 export function timeToMinutes(value) { if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(value || '')) return null; const [h,m] = value.split(':').map(Number); return h*60+m; }
 export function minutesToTime(value) { const n = Math.max(0, Math.min(1439, Math.floor(value))); return `${String(Math.floor(n/60)).padStart(2,'0')}:${String(n%60).padStart(2,'0')}`; }
 export function durationLabel(minutes) { const n = Math.max(0, Math.round(minutes)); return n >= 60 ? `${fa(Math.floor(n/60))} ساعت${n%60 ? ` و ${fa(n%60)} دقیقه` : ''}` : `${fa(n)} دقیقه`; }
