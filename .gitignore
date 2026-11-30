@@ -6,3 +6,15 @@ node_modules/
 outputs/
 tmp/
 public/qa-mobile.html
+
+.env
+.env.*
+!server/.env.example
+data/
+backups/
+mobile/www/
+mobile/android/
+mobile/ios/
+*.sqlite
+*.sqlite-*
+*.onebyone-db

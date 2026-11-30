@@ -1,6 +1,6 @@
 {
   "name": "onebyone-hades",
-  "version": "1.7.0",
+  "version": "1.8.0",
   "private": true,
   "type": "module",
   "description": "OneByOne — Persian research-informed planning by Hades",
@@ -8,7 +8,11 @@
     "dev": "node scripts/serve.mjs",
     "build": "node scripts/build.mjs",
     "test": "node --test tests/*.test.mjs",
-    "check": "node scripts/check.mjs"
+    "check": "node scripts/check.mjs",
+    "server:start": "node server/api.mjs",
+    "db:backup": "node server/backup.mjs create",
+    "db:restore": "node server/backup.mjs restore",
+    "mobile:prepare": "node mobile/prepare.mjs"
   },
   "engines": {
     "node": ">=22"

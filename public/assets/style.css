@@ -271,3 +271,6 @@
 #editor .form-grid>div{min-width:0}
 @media(max-width:760px){.calendar-year-grid{grid-template-columns:repeat(2,minmax(0,1fr));padding:12px;gap:8px}.calendar-month-card{padding:10px}.calendar-month-card strong{font-size:15px}}
 @media(max-width:480px){#editor .form-grid:has(.jalali-field){grid-template-columns:minmax(0,1fr)}.jalali-day{min-height:34px}.jalali-panel{padding:10px}.calendar-modebar .button{white-space:normal}.calendar-modebar{gap:6px}}
+
+/* Optional account / pilot controls */
+.account-panel{min-width:0}.account-panel p,.account-email{overflow-wrap:anywhere}.account-form{display:grid;gap:8px}.account-form input{width:100%;min-width:0}.account-panel h3{margin-top:20px}.account-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--line)}.account-history{margin-top:16px}.account-history summary{cursor:pointer}.account-status{font-size:13px;color:var(--muted)}.account-panel .button{max-width:100%;white-space:normal}

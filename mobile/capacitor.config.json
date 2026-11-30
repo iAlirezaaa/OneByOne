@@ -1,0 +1,8 @@
+{
+  "appId": "com.hades.onebyone",
+  "appName": "OneByOne",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
