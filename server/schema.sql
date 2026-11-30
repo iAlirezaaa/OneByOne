@@ -32,4 +32,9 @@ CREATE TABLE IF NOT EXISTS billing_events (
  provider TEXT NOT NULL, event_id TEXT NOT NULL, processed_at INTEGER NOT NULL,
  PRIMARY KEY(provider,event_id)
 );
-PRAGMA user_version=1;
+CREATE TABLE IF NOT EXISTS checkout_attempts (
+ user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+ attempt_id TEXT NOT NULL, plan TEXT NOT NULL CHECK(plan IN ('monthly','yearly')),
+ expires_at INTEGER NOT NULL, checkout_url TEXT NOT NULL DEFAULT ''
+);
+PRAGMA user_version=2;

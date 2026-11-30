@@ -1,6 +1,6 @@
 import {launchConfig} from './launch-config.js';
 import {escapeHtml as e,fa,normalizeState} from './core.js';
-const errors={authentication_required:'دوباره وارد حساب شو.',invalid_credentials:'ایمیل یا رمز عبور معتبر نیست.',pilot_invitation_required:'ثبت‌نام فعلاً فقط با دعوت‌نامه ممکن است.',account_exists:'این ایمیل قبلاً ثبت شده است.',rate_limit:'تعداد درخواست‌ها زیاد است. کمی بعد دوباره تلاش کن.',payload_too_large:'حجم فایل بیش از حد مجاز است.',invalid_workspace:'ساختار اطلاعات معتبر نیست.',billing_not_configured:'درگاه آزمایشی هنوز تنظیم نشده است.',subscription_already_active:'اشتراک فعال است.',origin_denied:'اتصال به این سرور مجاز نیست.',server_error:'سرور نتوانست درخواست را انجام دهد.'};
+const errors={authentication_required:'دوباره وارد حساب شو.',invalid_credentials:'ایمیل یا رمز عبور معتبر نیست.',pilot_invitation_required:'ثبت‌نام فعلاً فقط با دعوت‌نامه ممکن است.',account_exists:'این ایمیل قبلاً ثبت شده است.',rate_limit:'تعداد درخواست‌ها زیاد است. کمی بعد دوباره تلاش کن.',payload_too_large:'حجم فایل بیش از حد مجاز است.',invalid_workspace:'ساختار اطلاعات معتبر نیست.',billing_not_configured:'درگاه آزمایشی هنوز تنظیم نشده است.',subscription_already_active:'اشتراک قبلی وجود دارد. از مدیریت اشتراک استفاده کن.',checkout_pending:'یک خرید آزمایشی باز است؛ همان دوره را ادامه بده.',billing_customer_missing:'حساب پرداخت هنوز ایجاد نشده است.',origin_denied:'اتصال به این سرور مجاز نیست.',server_error:'سرور نتوانست درخواست را انجام دهد.'};
 function base(){
  if(!launchConfig.enabled&&!launchConfig.apiOrigin)return null;
  if(!launchConfig.apiOrigin)return launchConfig.native?null:location.origin+'/api/v1';
@@ -11,9 +11,9 @@ function base(){
 const btn=(label,action,kind='secondary',extra='')=>'<button type="button" class="button '+kind+' small" data-action="'+action+'" '+extra+'>'+label+'</button>';
 export function createAccount({readState,previewRestore,notify,changed}){
  let api=null;try{api=base();}catch{}
- let config=null,session=null,entitlement=null,history=[],revision=null,busy=false,register=false,message='';
+ let config=null,session=null,entitlement=null,history=[],catalog=null,revision=null,busy=false,register=false,message='';
  function update(){changed();}
- function clear(){session=null;entitlement=null;history=[];revision=null;}
+ function clear(){session=null;entitlement=null;history=[];catalog=null;revision=null;}
  async function request(path,method='GET',data){
   if(!api)throw new Error('سرور هنوز تنظیم نشده است.');
   const headers={Accept:'application/json'};if(session)headers.Authorization='Bearer '+session.token;if(data!==undefined)headers['Content-Type']='application/json';
@@ -34,6 +34,7 @@ export function createAccount({readState,previewRestore,notify,changed}){
   const me=await request('/me');entitlement=me.entitlement;
   const w=await request('/workspace');revision=w.revision;
   const b=await request('/backups');history=b.items;
+  catalog=null;if(!launchConfig.native&&config?.billingMode==='test'){try{catalog=await request('/billing/catalog');}catch{catalog=null;}}
  }
  async function perform(fn){
   if(busy)return;busy=true;message='در حال انجام…';update();
@@ -54,8 +55,12 @@ export function createAccount({readState,previewRestore,notify,changed}){
    if(history.length){html+='<details class="account-history"><summary>تاریخچهٔ پشتیبان ('+fa(history.length)+')</summary>';for(const v of history){html+='<div class="account-row"><span>نسخهٔ '+fa(v.revision)+' · '+e(new Intl.DateTimeFormat('fa-IR',{dateStyle:'short',timeStyle:'short'}).format(new Date(v.created_at)))+'</span>'+btn('پیش‌نمایش','account-version','secondary','data-id="'+v.revision+'" '+disabled)+'</div>';}html+='</details>';}
    html+='<h3>OneByOne Plus</h3><p>طرح اولیه: تاریخچهٔ ۳۰ نسخه به‌جای ۷ نسخهٔ رایگان. ابزارهای محلی موجود رایگان می‌مانند.</p>';
    if(launchConfig.native){html+='<p class="field-help">خرید درون‌برنامه‌ای فروشگاه هنوز متصل نیست. پرداخت وب داخل اپ فعال نمی‌شود.</p>';}
-   else if(config.billingMode==='test'&&entitlement?.plan==='free'){html+='<p class="field-help">محیط آزمایشی درگاه؛ پول واقعی دریافت نمی‌شود. مبلغ در صفحهٔ درگاه نمایش داده می‌شود.</p><div class="backup-buttons">'+btn('اشتراک ماهانه (آزمایشی)','account-monthly','secondary',disabled)+btn('اشتراک سالانه (آزمایشی)','account-yearly','secondary',disabled)+'</div>';}
-   else if(config.billingMode!=='test')html+='<p class="field-help">خرید فعلاً غیرفعال است؛ درگاه فروش واقعی هنوز متصل نیست.</p>';
+   else if(config.billingMode==='test'){
+    html+='<p class="field-help">محیط آزمایشی؛ پول واقعی دریافت نمی‌شود. قیمت نهایی را در صفحهٔ درگاه بررسی کن.</p>';
+    if(entitlement?.plan==='free'&&catalog?.mode==='test'&&catalog.plans?.length){html+='<div class="backup-buttons">'+catalog.plans.map(p=>{const price=new Intl.NumberFormat('fa-IR',{style:'currency',currency:p.currency.toUpperCase()}).format(p.minorAmount/100),label=p.plan==='monthly'?'ماهانه':'سالانه';return btn(e(label+' · '+price+' (آزمایشی)'),'account-'+p.plan,'secondary',disabled);}).join('')+'</div>';}
+    else if(entitlement?.plan==='free')html+='<p class="field-help">قیمت آزمایشی در دسترس نیست؛ خرید تا دریافت قیمت معتبر فعال نمی‌شود.</p>';
+    html+='<div class="backup-buttons">'+btn('مدیریت یا لغو اشتراک آزمایشی','account-portal','secondary',disabled)+'</div>';
+   }else html+='<p class="field-help">خرید فعلاً غیرفعال است؛ درگاه فروش واقعی هنوز متصل نیست.</p>';
   }
   return html+footer+'</section>';
  }
@@ -78,8 +83,11 @@ export function createAccount({readState,previewRestore,notify,changed}){
     const local=structuredClone(readState()),remote=await request('/workspace');
     if(!confirm('نسخهٔ محلی فعلی با همهٔ یادداشت‌ها و اطلاعات شخصی در حساب '+session.user.email+' ذخیره شود؟ '+(remote.revision?'نسخهٔ جاری سرور جایگزین می‌شود؛ نسخه‌های قبلی در تاریخچه می‌مانند.':'این اولین نسخهٔ حساب است.'))) {message='ارسال لغو شد.';return;}
     const r=await request('/workspace','PUT',{revision:remote.revision,state:local});revision=r.revision;await refresh();message='نسخهٔ '+fa(revision)+' با موفقیت ذخیره شد.';notify(message);
+   }else if(name==='account-portal'){
+    if(launchConfig.native||config.billingMode!=='test')throw new Error('مدیریت خرید وب در این نسخه فعال نیست.');
+    const r=await request('/billing/portal','POST');const u=new URL(r.url);if(r.mode!=='test'||u.origin!=='https://billing.stripe.com')throw new Error('نشانی مدیریت اشتراک معتبر نیست.');location.assign(u.href);
    }else if(name==='account-monthly'||name==='account-yearly'){
-    if(launchConfig.native||config.billingMode!=='test')throw new Error('خرید آزمایشی در این نسخه فعال نیست.');
+    if(launchConfig.native||config.billingMode!=='test'||catalog?.mode!=='test')throw new Error('خرید آزمایشی در این نسخه فعال نیست.');
     if(!confirm('به درگاه آزمایشی بروی؟ پرداخت واقعی انجام نمی‌شود.')){message='خرید لغو شد.';return;}
     const r=await request('/billing/checkout','POST',{plan:name.endsWith('monthly')?'monthly':'yearly'});
     const u=new URL(r.url);if(r.mode!=='test'||u.protocol!=='https:'||u.hostname!=='checkout.stripe.com')throw new Error('نشانی درگاه معتبر نیست.');

@@ -65,10 +65,15 @@ test('Stripe sandbox checkout, signature verification, canonical entitlements an
  const store=openStore(':memory:',key()),u=store.createUser('stripe@example.test','test');
  const env={PUBLIC_ORIGIN:'https://app.example.test',STRIPE_TEST_SECRET:'sk_test_mock_only',STRIPE_WEBHOOK_SECRET:'whsec_mock_only',STRIPE_MONTHLY_PRICE:'price_month',STRIPE_YEARLY_PRICE:'price_year'};
  let sub={id:'sub_test1',livemode:false,customer:'cus_test1',metadata:{onebyone_user:u.id},status:'active',items:{data:[{price:{id:'price_month'},current_period_end:Math.floor(Date.now()/1000)+86400}]}};
- let calls=0;
- const transport=async(url,options)=>{calls++;if(url.endsWith('/customers'))return Response.json({id:'cus_test1'});if(url.endsWith('/checkout/sessions')){assert.equal(options.body.get('mode'),'subscription');assert.equal(options.body.get('subscription_data[metadata][onebyone_user]'),u.id);return Response.json({url:'https://checkout.stripe.com/c/pay/test'});}if(url.endsWith('/subscriptions/sub_test1'))return Response.json(sub);throw Error('unexpected mock call');};
+ let calls=0,checkoutCalls=0,providerSubscriptions=[];
+ const transport=async(url,options)=>{calls++;if(url.includes('/prices/'))return Response.json({livemode:false,active:true,type:'recurring',unit_amount:500,currency:'usd',recurring:{interval:url.endsWith('price_month')?'month':'year',interval_count:1}});if(url.includes('/subscriptions?'))return Response.json({data:providerSubscriptions,has_more:false});if(url.endsWith('/billing_portal/sessions'))return Response.json({url:'https://billing.stripe.com/p/session/mock'});if(url.endsWith('/customers'))return Response.json({id:'cus_test1'});if(url.endsWith('/checkout/sessions')){checkoutCalls++;assert.equal(options.body.get('mode'),'subscription');assert.equal(options.body.get('subscription_data[metadata][onebyone_user]'),u.id);return Response.json({url:'https://checkout.stripe.com/c/pay/test'});}if(url.endsWith('/subscriptions/sub_test1'))return Response.json(sub);throw Error('unexpected mock call');};
  const billing=makeBilling(store,env,transport);assert.equal(billing.enabled,true);
+ assert.equal((await billing.catalog()).plans.length,2);
  assert.equal(await billing.checkout(u,'monthly'),'https://checkout.stripe.com/c/pay/test');
+ assert.equal(await billing.checkout(u,'monthly'),'https://checkout.stripe.com/c/pay/test');assert.equal(checkoutCalls,1);
+ await assert.rejects(billing.checkout(u,'yearly'),/checkout_pending/);
+ providerSubscriptions=[{status:'past_due'}];await assert.rejects(billing.checkout(u,'monthly'),/subscription_already_active/);providerSubscriptions=[];
+ assert.equal(await billing.portal(u),'https://billing.stripe.com/p/session/mock');
  assert.equal(store.entitlement(u.id).plan,'free');
  const event=(id,type='customer.subscription.updated')=>Buffer.from(JSON.stringify({id,livemode:false,type,data:{object:{id:'sub_test1'}}}));
  const signature=raw=>{const ts=Math.floor(Date.now()/1000);return 't='+ts+',v1='+createHmac('sha256',env.STRIPE_WEBHOOK_SECRET).update(String(ts)+'.').update(raw).digest('hex');};
@@ -78,4 +83,13 @@ test('Stripe sandbox checkout, signature verification, canonical entitlements an
  sub={...sub,status:'canceled'};const canceled=event('evt_2','customer.subscription.deleted');assert.equal((await billing.webhook(canceled,signature(canceled))).status,200);assert.equal(store.entitlement(u.id).plan,'free');
  assert.equal(makeBilling(store,{...env,STRIPE_TEST_SECRET:'sk_live_mock_only'},transport).enabled,false);
  store.close();
+});
+
+test('schema migration preserves previous workspace and creates checkout lock',async t=>{
+ const dir=await mkdtemp(join(tmpdir(),'onebyone-migrate-'));t.after(()=>rm(dir,{recursive:true,force:true}));
+ const dataKey=key(),path=join(dir,'app.sqlite');const old=openStore(path,dataKey);
+ const u=old.createUser('migration@example.test','h');old.write(u.id,0,state('keep'));
+ old.db.exec('DROP TABLE checkout_attempts; PRAGMA user_version=1;');old.close();
+ const upgraded=openStore(path,dataKey);
+ try{assert.equal(upgraded.db.prepare('PRAGMA user_version').get().user_version,2);assert.equal(upgraded.workspace(u.id).state.tasks[0].title,'keep');assert.equal(upgraded.q('SELECT count(*) AS n FROM checkout_attempts').n,0);}finally{upgraded.close();}
 });

@@ -45,7 +45,7 @@ export function createApp({env=process.env,store,transport=fetch,staticDir=ROOT}
  const dummyHash='00000000000000000000000000000000:'+('00'.repeat(64));
  return createServer(async(req,res)=>{
   const send=(status,data)=>{res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});res.end(JSON.stringify(data));};
-  res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');
+  res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('X-Frame-Options','DENY');
   try{
    const url=new URL(req.url,'http://localhost'),p=url.pathname,method=req.method;
    if(p==='/assets/launch-config.js'&&(method==='GET'||method==='HEAD')){res.writeHead(200,{'Content-Type':'text/javascript; charset=utf-8','Cache-Control':'no-store'});return res.end(method==='HEAD'?undefined:'export const launchConfig={native:false,enabled:true,apiOrigin:""};\n');}
@@ -61,7 +61,7 @@ export function createApp({env=process.env,store,transport=fetch,staticDir=ROOT}
    if(origin&&!origins.has(origin))return send(403,{error:'origin_denied'});
    if(origin){res.setHeader('Access-Control-Allow-Origin',origin);res.setHeader('Vary','Origin');}
    if(method==='OPTIONS'){res.writeHead(204,{'Access-Control-Allow-Methods':'GET,POST,PUT,OPTIONS','Access-Control-Allow-Headers':'Authorization,Content-Type','Cache-Control':'no-store'});return res.end();}
-   if(p==='/api/v1/health'&&method==='GET')return send(200,{ok:true,schema:1});
+   if(p==='/api/v1/health'&&method==='GET')return send(200,{ok:true,schema:2});
    if(p==='/api/v1/config'&&method==='GET')return send(200,{account:true,pilot:allowSignup,billingMode:billing.enabled?'test':'disabled',nativeBilling:false});
    if(p==='/api/v1/billing/webhook'&&method==='POST'){
     const raw=await body(req,512*1024);const result=await billing.webhook(raw,req.headers['stripe-signature']);return send(result.status,{ok:result.status===200});
@@ -100,12 +100,18 @@ export function createApp({env=process.env,store,transport=fetch,staticDir=ROOT}
     if(!Number.isSafeInteger(rev)||!store.backups(user.id).slice(0,limit).some(x=>x.revision===rev))fail(404,'backup_not_found');
     return send(200,store.snapshot(user.id,rev));
    }
+   if(p==='/api/v1/billing/catalog'&&method==='GET')return send(200,await billing.catalog());
+   if(p==='/api/v1/billing/portal'&&method==='POST'){
+    if(!billing.enabled)fail(503,'billing_not_configured');
+    if(origin&&origin!==publicOrigin)fail(403,'web_checkout_only');
+    try{return send(200,{url:await billing.portal(user),mode:'test'});}catch(err){if(err.message==='billing_customer_missing')fail(404,'billing_customer_missing');throw err;}
+   }
    if(p==='/api/v1/billing/checkout'&&method==='POST'){
     if(!billing.enabled)fail(503,'billing_not_configured');
     if(origin&&origin!==publicOrigin)fail(403,'web_checkout_only');
     const b=await json(req,4096);if(!['monthly','yearly'].includes(b?.plan))fail(400,'invalid_plan');
     if(store.entitlement(user.id).plan!=='free')fail(409,'subscription_already_active');
-    return send(200,{url:await billing.checkout(user,b.plan),mode:'test'});
+    try{return send(200,{url:await billing.checkout(user,b.plan),mode:'test'});}catch(err){if(['subscription_already_active','checkout_pending'].includes(err.message))fail(409,err.message);throw err;}
    }
    return send(404,{error:'not_found'});
   }catch(e){if(res.headersSent){res.end();return;}return send(e instanceof HttpError?e.status:500,{error:e instanceof HttpError?e.message:'server_error'});}
