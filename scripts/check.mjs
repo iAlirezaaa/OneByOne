@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
-const required=['public/index.html','public/assets/app.js','public/assets/core.js','public/assets/week-studio.js','public/assets/daily-guide.js','public/assets/rhythm.js','public/assets/compass.js','public/assets/integration.js','public/assets/transfer.js','public/assets/jalali.js','public/assets/flow.js','public/assets/motion.js','public/assets/style.css','public/assets/methods.json','public/assets/fonts/Mikhak-Regular.woff2','public/assets/fonts/Mikhak-Medium.woff2','public/assets/fonts/Mikhak-OFL.txt','public/downloads/OneByOne-Planner.xlsx','public/downloads/OneByOne-Print-Planner.pdf','public/downloads/OneByOne-Obsidian.zip','public/sw.js','public/manifest.webmanifest'];
+const required=['public/index.html','public/assets/app.js','public/assets/core.js','public/assets/week-studio.js','public/assets/daily-guide.js','public/assets/rhythm.js','public/assets/compass.js','public/assets/integration.js','public/assets/transfer.js','public/assets/jalali.js','public/assets/world.js','public/assets/flow.js','public/assets/motion.js','public/assets/style.css','public/assets/methods.json','public/assets/fonts/Mikhak-Regular.woff2','public/assets/fonts/Mikhak-Medium.woff2','public/assets/fonts/Mikhak-OFL.txt','public/downloads/OneByOne-Planner.xlsx','public/downloads/OneByOne-Print-Planner.pdf','public/downloads/OneByOne-Obsidian.zip','public/sw.js','public/manifest.webmanifest'];
 for(const p of required){const s=await stat(path.join(root,p));assert(s.size>0,`${p} is empty`);}
 const app=await readFile(path.join(root,'public/assets/app.js'),'utf8');
 const html=await readFile(path.join(root,'public/index.html'),'utf8');
@@ -31,3 +31,5 @@ const methods=JSON.parse(await readFile(path.join(root,'public/assets/methods.js
 assert(methods.length>=7);
 for(const m of methods){assert(m.id&&m.nameFa&&m.cautionFa);assert(m.stepsFa.length===3);assert(m.citations.length);for(const c of m.citations)assert(new URL(c.url).protocol==='https:');}
 console.log(`Verified ${required.length} required assets, ${methods.length} sourced methods, repository-relative links, and all download targets.`);
+
+assert(worker.includes("'./assets/world.js'"));execFileSync(process.execPath,['--check',path.join(root,'public/assets/world.js')]);

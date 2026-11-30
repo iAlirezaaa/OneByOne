@@ -153,5 +153,35 @@ try{
  assert.equal(await flow.locator('.flow-page-enter').count(),0);
  assert.ok(await flow.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+3));
  await flowContext.close();
+ const globalContext=await browser.newContext({viewport:{width:390,height:844}});
+ const globalPage=await globalContext.newPage(),globalErrors=[];globalPage.on('pageerror',err=>globalErrors.push(err.message));
+ await globalPage.goto(base+'#/today');await globalPage.locator('[data-language-picker]').selectOption('en');
+ await globalPage.locator('html[lang=en][dir=ltr]').waitFor();
+ await globalPage.locator('#quick-day-title').fill('English · فارسی · Русский');
+ await globalPage.locator('#quick-day-form select[name=estimate]').selectOption('45');
+ await globalPage.locator('#quick-day-form button[type=submit]').click();
+ await globalPage.locator('#task-list [data-task]').first().waitFor();
+ await globalPage.locator('#task-list [data-action=edit-task]').first().click();
+ await globalPage.locator('#task-form').waitFor();
+ assert.equal(await globalPage.locator('#task-title').inputValue(),'English · فارسی · Русский');
+ assert.equal(await globalPage.locator('#editor').getAttribute('lang'),'en');
+ await globalPage.locator('#editor [data-action=close-dialog]').first().click();
+ await globalPage.locator('[data-action=bulk-task-open]').click();
+ await globalPage.locator('#bulk-task-titles').fill('Second task\nТретья задача');
+ await globalPage.locator('#bulk-task-form button[type=submit]').click();
+ await globalPage.waitForFunction(()=>JSON.parse(localStorage.getItem('hades.onebyone.v1')).tasks.length===3);
+ await globalPage.goto(base+'#/settings');await globalPage.locator('#pref-density').selectOption('compact');await globalPage.locator('#pref-estimate').selectOption('45');await globalPage.locator('#preferences-form button[type=submit]').click();
+ await globalPage.locator('html[data-density=compact]').waitFor();
+ await globalPage.locator('[data-language-picker]').selectOption('ru');await globalPage.locator('html[lang=ru][dir=ltr]').waitFor();
+ for(const [r,sel] of [['today','#quick-day-form'],['week','.week-board'],['calendar','.globe-calendar-grid'],['inbox','#capture-form'],['focus','#timer-value'],['settings','#preferences-form']]){
+  await globalPage.goto(base+'#/'+r);await globalPage.locator(sel).first().waitFor();assert.ok(await globalPage.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+3),'International overflow '+r);
+ }
+ await globalPage.goto(base+'#/goals');await globalPage.locator('.locale-fallback[lang=fa]').first().waitFor();
+ await globalPage.locator('[data-language-picker]').selectOption('fa');await globalPage.locator('html[lang=fa][dir=rtl]').waitFor();
+ await globalPage.goto(base+'#/today');await globalPage.locator('#quick-day-form').waitFor();
+ assert.equal(await globalPage.locator('#quick-day-form select[name=estimate]').inputValue(),'45');
+ assert.equal(await globalPage.evaluate(()=>JSON.parse(localStorage.getItem('hades.onebyone.v1')).tasks.length),3);
+ assert.deepEqual(globalErrors,[]);await globalContext.close();
+
  assert.deepEqual(errors,[]);console.log('Browser smoke passed: goals, projects, steps, recurring tasks, Persian calendar, sleep, time simulator, mobile layouts.');
 }finally{await browser?.close();server.kill();}

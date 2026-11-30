@@ -15,7 +15,12 @@ export function dateLabel(value, options = {}) { return new Intl.DateTimeFormat(
 export function timeToMinutes(value) { if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(value || '')) return null; const [h,m] = value.split(':').map(Number); return h*60+m; }
 export function minutesToTime(value) { const n = Math.max(0, Math.min(1439, Math.floor(value))); return `${String(Math.floor(n/60)).padStart(2,'0')}:${String(n%60).padStart(2,'0')}`; }
 export function durationLabel(minutes) { const n = Math.max(0, Math.round(minutes)); return n >= 60 ? `${fa(Math.floor(n/60))} ساعت${n%60 ? ` و ${fa(n%60)} دقیقه` : ''}` : `${fa(n)} دقیقه`; }
-export function defaults() { return {schema:SCHEMA,tasks:[],goals:[],projects:[],routines:[],sleep:{},habits:[],moods:{},sessions:[],reviews:{},dailyNotes:{},dailyCapacity:{},settings:{capacity:360,buffer:20,startTime:'09:00',endTime:'18:00',weekStart:6,theme:'dark',focusMinutes:25,breakMinutes:5,name:'',motion:'system'},timer:null,onboarded:false}; }
+export function preferences(raw={}){
+ const locale=['fa','en','ru'].includes(raw.locale)?raw.locale:'fa';
+ return {locale,density:raw.density==='compact'?'compact':'comfortable',startPage:['home','today','week','inbox','focus'].includes(raw.startPage)?raw.startPage:'home',quickEstimate:[15,30,45,60,90].includes(Number(raw.quickEstimate))?Number(raw.quickEstimate):30,taskOrder:['priority','time','added'].includes(raw.taskOrder)?raw.taskOrder:'added',showWellness:raw.showWellness!==false&&raw.showWellness!=='off',systemTheme:raw.systemTheme===true||raw.systemTheme==='on'};
+}
+
+export function defaults() { return {schema:SCHEMA,tasks:[],goals:[],projects:[],routines:[],sleep:{},habits:[],moods:{},sessions:[],reviews:{},dailyNotes:{},dailyCapacity:{},settings:{capacity:360,buffer:20,startTime:'09:00',endTime:'18:00',weekStart:6,theme:'dark',focusMinutes:25,breakMinutes:5,name:'',motion:'system',...preferences()},timer:null,onboarded:false}; }
 function cleanString(value, max = 1000) { return typeof value === 'string' ? value.slice(0,max) : ''; }
 function bounded(value, min, max, fallback) { const num = Number(normalizeDigits(value)); return Number.isFinite(num) ? Math.max(min,Math.min(max,Math.round(num))) : fallback; }
 export function cleanTask(raw) {
@@ -81,7 +86,7 @@ export function normalizeState(raw, strict = false) {
   if (!raw || typeof raw !== 'object' || (strict && (raw.schema!==SCHEMA || !Array.isArray(raw.tasks)))) throw new Error('این فایل، پشتیبان معتبر OneByOne نیست.');
   const state = defaults(); const s = raw.settings || {};
   state.tasks = [...new Map((Array.isArray(raw.tasks)?raw.tasks:[]).map(cleanTask).filter(Boolean).map(t=>[t.id,t])).values()];
-  state.settings = {capacity:bounded(s.capacity,30,1440,360),buffer:bounded(s.buffer,0,80,20),startTime:timeToMinutes(s.startTime)!==null?s.startTime:'09:00',endTime:timeToMinutes(s.endTime)!==null?s.endTime:'18:00',weekStart:[0,1,6].includes(s.weekStart)?s.weekStart:6,theme:s.theme==='light'?'light':'dark',focusMinutes:bounded(s.focusMinutes,1,180,25),breakMinutes:bounded(s.breakMinutes,1,60,5),name:cleanString(s.name,40),motion:s.motion==='off'?'off':'system'};
+  state.settings = {capacity:bounded(s.capacity,30,1440,360),buffer:bounded(s.buffer,0,80,20),startTime:timeToMinutes(s.startTime)!==null?s.startTime:'09:00',endTime:timeToMinutes(s.endTime)!==null?s.endTime:'18:00',weekStart:[0,1,6].includes(s.weekStart)?s.weekStart:6,theme:s.theme==='light'?'light':'dark',focusMinutes:bounded(s.focusMinutes,1,180,25),breakMinutes:bounded(s.breakMinutes,1,60,5),name:cleanString(s.name,40),motion:s.motion==='off'?'off':'system',...preferences(s)};
   if(timeToMinutes(state.settings.endTime)<=timeToMinutes(state.settings.startTime)) {state.settings.startTime='09:00';state.settings.endTime='18:00';}
   state.habits = [...new Map((Array.isArray(raw.habits)?raw.habits:[]).map(cleanHabit).filter(Boolean).map(h=>[h.id,h])).values()];
   state.moods=normalizeMoodLog(raw.moods);
