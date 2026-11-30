@@ -1,4 +1,5 @@
 import { localDate, validDate, dailyMetrics, timeToMinutes, PRIORITIES } from './core.js';
+import {dailyFocus} from './flow.js';
 
 export function nextTask(state, options={}, now=new Date()){
  const date=localDate(now), budget=[15,30,60,90].includes(options.minutes)?options.minutes:30;
@@ -15,10 +16,11 @@ export function nextTask(state, options={}, now=new Date()){
  if(window<1)return {kind:'no-time',budget,window:Math.max(0,window)};
  const candidates=(active.length?active:open.filter(t=>!t.start||timeToMinutes(t.start)+t.estimate<=minute)).filter(t=>energy==='any'||levels.indexOf(t.energy)<=levels.indexOf(energy));
  if(!candidates.length)return {kind:active.length?'commitment':'no-match',budget,window};
+ const focus=new Set(dailyFocus(state,date).map(t=>t.id));
  const rank=t=>PRIORITIES.indexOf(t.priority)*2+(t.urgent?0:1);
  const fit=candidates.filter(t=>t.estimate<=window);
- const task=(fit.length?fit:candidates).slice().sort((a,b)=>rank(a)-rank(b)||a.estimate-b.estimate||a.id.localeCompare(b.id))[0];
- return {kind:'suggestion',task,minutes:Math.min(task.estimate,window,state.settings.focusMinutes),window,budget,partial:task.estimate>window,active:active.length>0,conflicts:active.length>1};
+ const task=(fit.length?fit:candidates).slice().sort((a,b)=>Number(!focus.has(a.id))-Number(!focus.has(b.id))||rank(a)-rank(b)||a.estimate-b.estimate||a.id.localeCompare(b.id))[0];
+ return {kind:'suggestion',task,minutes:Math.min(task.estimate,window,state.settings.focusMinutes),window,budget,partial:task.estimate>window,pinned:focus.has(task.id),active:active.length>0,conflicts:active.length>1};
 }
 
 export function carryCandidates(state,source){return state.tasks.filter(t=>t.date===source&&!t.done&&t.id!==state.timer?.taskId);}
@@ -40,7 +42,7 @@ export function guideCard(r,options,ui){
  const segmented=(key,items)=>`<div class="segmented" role="group" aria-label="${key==='minutes'?'زمان آزاد':'انرژی فعلی'}">${items.map(([v,l])=>`<button type="button" data-action="guide-option" data-key="${key}" data-value="${v}" class="${options[key]===v?'selected':''}" aria-pressed="${options[key]===v}">${l}</button>`).join('')}</div>`;
  let body;
  if(r.kind==='suggestion'){
- const trace=ui.trace?.(r.task);const reasons=[r.active?'در بازهٔ رزروشدهٔ همین کار هستی':r.task.priority==='important'?'کار مهم امروز است':r.task.urgent?'کار فوری است':'از کارهای باز امروز است',r.partial?'فقط یک شروع کوتاه پیشنهاد شده؛ قرار نیست کل کار تمام شود':'برآورد کل کار در وقت آزاد جا می‌گیرد'];
+ const trace=ui.trace?.(r.task);const reasons=[r.active?'در بازهٔ رزروشدهٔ همین کار هستی':r.pinned?'یکی از سه کار اصلی انتخابی توست':r.task.priority==='important'?'کار مهم امروز است':r.task.urgent?'کار فوری است':'از کارهای باز امروز است',r.partial?'فقط یک شروع کوتاه پیشنهاد شده؛ قرار نیست کل کار تمام شود':'برآورد کل کار در وقت آزاد جا می‌گیرد'];
  if(r.conflicts)reasons.push('بازه‌ها تداخل دارند؛ نقشهٔ روز را بررسی کن');
  if(r.window<r.budget)reasons.push('تا تعهد بعدی یا پایان بازه زمان کمتری داری');
  body=`<div class="next-step-content"><span class="lead-icon">${icon('flag')}</span><div><h2>${e(r.task.title)}</h2><p>${e(r.task.next||r.task.steps?.find(s=>!s.done)?.title||'اولین قدم کوچک این کار را انتخاب کن.')}</p>${r.task.trigger?`<span class="ifthen-line">اگر ${e(r.task.trigger)}، آنگاه ${e(r.task.next||r.task.title)}.</span>`:''}${trace?.goal||trace?.project?`<p class="guide-trace">مسیر: ${[trace.goal,trace.project].filter(Boolean).map(e).join(' ← ')} <a class="text-link" href="#/goals">دیدن اهداف</a></p>`:''}<p class="guide-reason">${reasons.join(' · ')}</p></div></div><div class="next-step-bottom"><span>${durationLabel(r.minutes)} نوبت تمرکز · برآورد کل ${durationLabel(r.task.estimate)}</span>${button(icon('play')+'شروع '+fa(r.minutes)+' دقیقه','guide-focus','primary small',`data-id="${e(r.task.id)}" data-minutes="${r.minutes}"`)}</div>`;

@@ -128,5 +128,30 @@ try{
  await tabs.close();
  await page.setViewportSize({width:390,height:844});
  for(const [route,selector] of [['tools','.compass-link'],['goals','.compass-goal'],['calendar','.calendar-grid'],['report','.report-range'],['today','#quick-day-form']]){await go(route,selector);const layout=await page.evaluate(()=>({width:innerWidth,scrollWidth:document.documentElement.scrollWidth,overflow:[...document.querySelectorAll('#app *')].filter(el=>{const r=el.getBoundingClientRect();return r.width>0&&(r.left< -3||r.right>innerWidth+3)&&!el.closest('.sidebar,.week-board,.habit-table,.rhythm-comparison');}).slice(0,12).map(el=>({tag:el.tagName,cls:String(el.className).slice(0,120),width:Math.round(el.getBoundingClientRect().width)}))}));assert.ok(layout.scrollWidth<=layout.width+3,'Horizontal page overflow on '+route+': '+JSON.stringify(layout));}
+ // Isolated Flow experience; no mutation of the earlier scenarios.
+ const flowContext=await browser.newContext({viewport:{width:390,height:844}});
+ const flow=await flowContext.newPage();
+ await flow.goto(base+'#/today');await flow.locator('#quick-day-title').fill('Flow task');
+ await flow.locator('#quick-day-form select[name=estimate]').selectOption('15');
+ await flow.locator('#quick-day-form button[type=submit]').click();
+ await flow.locator('[data-task]').first().waitFor();
+ await flow.locator('[data-action=day-focus-edit]').click();
+ await flow.locator('#day-focus-form input[name=focusTask]').first().check();
+ await flow.locator('#day-focus-form button[type=submit]').click();
+ await flow.locator('.flow-priority-row').first().waitFor();
+ const row=flow.locator('[data-task]').first();
+ await row.locator('[data-action=quick-task-open]').click();
+ await flow.locator('#quick-time-minutes').fill('12');
+ await flow.locator('#quick-time-form button[type=submit]').click();
+ await flow.waitForFunction(()=>JSON.parse(localStorage.getItem('hades.onebyone.v1')).tasks[0].actual===12);
+ await row.locator('[data-action=toggle-task]').click();
+ await flow.waitForFunction(()=>JSON.parse(localStorage.getItem('hades.onebyone.v1')).tasks[0].done);
+ assert.equal(await flow.locator('.flow-priority-row .task-checkbox').getAttribute('aria-pressed'),'true');
+ await flow.goto(base+'#/settings');await flow.locator('#setting-motion').selectOption('off');await flow.locator('#settings-form button[type=submit]').click();
+ assert.equal(await flow.locator('html').getAttribute('data-motion'),'off');
+ await flow.goto(base+'#/today');await flow.locator('.flow-priorities').waitFor();
+ assert.equal(await flow.locator('.flow-page-enter').count(),0);
+ assert.ok(await flow.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+3));
+ await flowContext.close();
  assert.deepEqual(errors,[]);console.log('Browser smoke passed: goals, projects, steps, recurring tasks, Persian calendar, sleep, time simulator, mobile layouts.');
 }finally{await browser?.close();server.kill();}

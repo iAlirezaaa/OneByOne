@@ -274,3 +274,41 @@
 
 /* Optional account / pilot controls */
 .account-panel{min-width:0}.account-panel p,.account-email{overflow-wrap:anywhere}.account-form{display:grid;gap:8px}.account-form input{width:100%;min-width:0}.account-panel h3{margin-top:20px}.account-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--line)}.account-history{margin-top:16px}.account-history summary{cursor:pointer}.account-status{font-size:13px;color:var(--muted)}.account-panel .button{max-width:100%;white-space:normal}
+
+/* 1.9 — Flow / meaningful motion */
+@property --progress{syntax:'<percentage>';inherits:false;initial-value:0%}
+@keyframes obo-enter{from{opacity:.72;translate:0 7px}to{opacity:1;translate:0 0}}
+@keyframes obo-check{0%{scale:.55;opacity:.35}65%{scale:1.14;opacity:1}100%{scale:1;opacity:1}}
+@keyframes obo-feedback{from{background:var(--accent-soft)}to{background:transparent}}
+@keyframes obo-fill{from{scale:.94 1;opacity:.75}to{scale:1 1;opacity:1}}
+.flow-page-enter{animation:obo-enter .22s cubic-bezier(.2,.7,.3,1) both}
+.flow-landing-enter .hero-copy{animation:obo-enter .42s ease-out both}
+.flow-landing-enter .preview-sheet{animation:obo-enter .55s .07s ease-out both}
+.flow-landing-enter .floating-focus{animation:obo-enter .36s .16s ease-out both}
+.flow-landing-enter .floating-note{animation:obo-enter .36s .22s ease-out both}
+.flow-task-done,.flow-task-change{animation:obo-feedback .6s ease-out both}
+.flow-task-done .task-checkbox .icon{animation:obo-check .32s ease-out both}
+.flow-priority-updated .flow-completion>span{animation:obo-fill .36s ease-out both}
+dialog[open]{animation:obo-enter .18s ease-out both}
+.timer-face{transition:--progress .65s linear}
+.flow-priorities{margin-bottom:18px;min-width:0}
+.flow-priority-body{padding:0 22px 18px}
+.flow-priority-body>p{margin:10px 0;color:var(--muted);font-size:13px;line-height:1.9}
+.flow-completion{height:5px;background:var(--line);border-radius:8px;overflow:hidden;margin:4px 0 10px}
+.flow-completion>span{display:block;width:var(--flow-progress);height:100%;background:var(--accent);border-radius:8px;transform-origin:right center}
+.flow-priority-row{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--line);min-width:0}
+.flow-index{color:var(--accent-light);font-weight:600;font-size:13px;width:26px;flex-shrink:0}
+.flow-priority-title{flex:1;min-width:0;text-align:right;padding:0;overflow-wrap:anywhere}
+.flow-priority-title strong,.flow-priority-title small{display:block}
+.flow-priority-title strong{font-size:14px;font-weight:500;line-height:1.7}
+.flow-priority-title small{font-size:11px;color:var(--muted)}
+.quick-task-actions{display:grid;gap:16px}
+.quick-time-input{display:flex;gap:8px;align-items:center}
+.quick-time-input input{min-width:0;flex:1}
+.quick-task-choice{display:flex;gap:12px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding-top:14px}
+.quick-task-choice>div{min-width:0;overflow-wrap:anywhere}
+.quick-task-choice p{font-size:12px;color:var(--muted);margin:4px 0}
+.quick-day-form select{width:auto;min-width:80px;max-width:110px;font-size:12px}
+@media(max-width:480px){.flow-priority-body{padding-inline:14px}.quick-day-form{flex-wrap:wrap}.quick-day-form>input{flex-basis:100%}.quick-day-form select{flex:1;max-width:none}.quick-task-choice{flex-wrap:wrap}}
+html[data-motion=off] *,html[data-motion=off] *::before,html[data-motion=off] *::after{animation-duration:.001ms!important;animation-delay:0ms!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-delay:0ms!important;transition-duration:.001ms!important;scroll-behavior:auto!important}}

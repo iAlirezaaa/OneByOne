@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - 'mobile/**'
+      - 'public/**'
       - '.github/workflows/mobile.yml'
 permissions:
   contents: read
