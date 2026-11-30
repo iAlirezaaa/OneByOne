@@ -78,7 +78,7 @@ try{
  for(const p of [first,second])p.on('pageerror',err=>tabErrors.push(err.message));
  const tabState=p=>p.evaluate(()=>JSON.parse(localStorage.getItem('hades.onebyone.v1')));
  const loaded=p=>p.locator('#quick-day-form').waitFor();
- const quick=async(p,title)=>{await p.locator('#quick-day-title').fill(title);await p.locator('#quick-day-form button[type=submit]').click();};
+ const quick=async(p,title)=>{await p.locator('#quick-day-title').fill(title);await p.locator('#quick-day-form button[type=submit]').click();await p.waitForFunction(title=>JSON.parse(localStorage.getItem('hades.onebyone.v1')).tasks.some(t=>t.title===title),title);await p.waitForFunction(()=>document.querySelector('#quick-day-title')?.value==='');};
  const row=(p,id)=>p.locator('[data-task="'+id+'"]');
  const edit=async(p,id)=>{await row(p,id).locator('[data-action=edit-task]').first().click();await p.locator('#task-title').waitFor();};
  const save=async p=>{await p.locator('#task-form button[type=submit]').click();await p.locator('#editor').waitFor({state:'hidden'});};
@@ -146,7 +146,7 @@ try{
  await flow.waitForFunction(()=>JSON.parse(localStorage.getItem('hades.onebyone.v1')).tasks[0].actual===12);
  await flowRow.locator('[data-action=toggle-task]').click();
  await flow.waitForFunction(()=>JSON.parse(localStorage.getItem('hades.onebyone.v1')).tasks[0].done);
- assert.equal(await flow.locator('.flow-priority-row .task-checkbox').getAttribute('aria-pressed'),'true');
+ await flow.locator('.flow-priority-row .task-checkbox[aria-pressed=true]').waitFor();
  await flow.goto(base+'#/settings');await flow.locator('#setting-motion').selectOption('off');await flow.locator('#settings-form button[type=submit]').click();
  assert.equal(await flow.locator('html').getAttribute('data-motion'),'off');
  await flow.goto(base+'#/today');await flow.locator('.flow-priorities').waitFor();
