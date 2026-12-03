@@ -44,6 +44,11 @@ jobs:
           expected_build=$(node -p "require('./package.json').buildNumber")
           actual_version=$("$analyzer" manifest version-name "$apk")
           actual_build=$("$analyzer" manifest version-code "$apk")
+          # Play requires API 36 for new phone/tablet submissions as of 2026-08-31.
+          # Recheck the requirement before store submission.
+          target_sdk=$("$analyzer" manifest target-sdk "$apk")
+          echo "Packaged Android target SDK $target_sdk"
+          test "$target_sdk" -ge 36
           echo "Packaged Android version $actual_version, build $actual_build"
           test "$actual_version" = "$expected_version"
           test "$actual_build" = "$expected_build"
