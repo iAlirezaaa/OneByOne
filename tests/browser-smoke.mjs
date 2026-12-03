@@ -265,5 +265,42 @@ try{
   }finally{await replan.close();}
  }
 
+ // Returning after midnight must settle the same timer once across open tabs.
+ const focusContext=await browser.newContext({timezoneId:'UTC'});
+ try{
+  const first=await focusContext.newPage(),second=await focusContext.newPage();
+  const clockStart=new Date('2026-03-08T04:54:00Z');
+  for(const tab of [first,second]){
+   await tab.clock.install({time:clockStart});
+   await tab.goto(base+'#/focus');
+  }
+  await first.evaluate(async()=>{
+   const {defaults,cleanTask,STORAGE_KEY}=await import('/assets/core.js');
+   const data=defaults();
+   data.settings.plannerZone='America/New_York';
+   data.tasks=[cleanTask({id:'related',title:'Original title'})];
+   data.timer={id:'expiry',mode:'focus',total:120,remaining:120,deadline:Date.parse('2026-03-08T04:55:00Z'),taskId:'related'};
+   localStorage.setItem(STORAGE_KEY,JSON.stringify(data));
+  });
+  for(const tab of [first,second]){
+   await tab.reload();
+   await tab.locator('#timer-value').waitFor();
+  }
+  await first.evaluate(()=>{
+   const key='hades.onebyone.v1';
+   const data=JSON.parse(localStorage.getItem(key));
+   data.tasks[0].title='Saved after loading both tabs';
+   localStorage.setItem(key,JSON.stringify(data));
+  });
+  await Promise.all([first,second].map(tab=>tab.clock.fastForward(16*60000)));
+  await first.waitForFunction(()=>JSON.parse(localStorage.getItem('hades.onebyone.v1')).timer===null);
+  const completed=await second.evaluate(()=>JSON.parse(localStorage.getItem('hades.onebyone.v1')));
+  assert.equal(completed.sessions.length,1);
+  assert.equal(completed.sessions[0].date,'2026-03-07');
+  assert.equal(completed.sessions[0].at,'2026-03-08T04:55:00.000Z');
+  assert.equal(completed.tasks[0].actual,2);
+  assert.equal(completed.tasks[0].title,'Saved after loading both tabs');
+ }finally{await focusContext.close();}
+
  assert.deepEqual(errors,[]);console.log('Browser smoke passed: goals, projects, steps, recurring tasks, Persian calendar, sleep, time simulator, mobile layouts.');
 }finally{await browser?.close();server.kill();}
