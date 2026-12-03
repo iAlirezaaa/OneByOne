@@ -176,6 +176,18 @@ try{
  for(const [r,sel] of [['today','#quick-day-form'],['week','.week-board'],['calendar','.globe-calendar-grid'],['inbox','#capture-form'],['focus','#timer-value'],['settings','#preferences-form']]){
   await globalPage.goto(base+'#/'+r);await globalPage.locator(sel).first().waitFor();assert.ok(await globalPage.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+3),'International overflow '+r);
  }
+ await globalPage.goto(base+'#/calendar');
+ await globalPage.locator('#calendar-system').selectOption('persian');
+ await globalPage.locator('[data-action=month-next]').waitFor();
+ await globalPage.reload();
+ assert.equal(await globalPage.locator('#calendar-system').inputValue(),'persian');
+ await globalPage.locator('#calendar-system').selectOption('gregory');
+ await globalPage.locator('[data-action=world-month-next]').waitFor();
+ await globalPage.locator('[data-language-picker]').selectOption('fa');
+ await globalPage.locator('[data-action=calendar-import]').waitFor();
+ await globalPage.locator('#calendar-system').selectOption('auto');
+ await globalPage.locator('.calendar-grid').waitFor();
+ await globalPage.locator('[data-language-picker]').selectOption('ru');
  await globalPage.goto(base+'#/goals');await globalPage.locator('.locale-fallback[lang=fa]').first().waitFor();
  await globalPage.locator('[data-language-picker]').selectOption('fa');await globalPage.locator('html[lang=fa][dir=rtl]').waitFor();
  await globalPage.goto(base+'#/today');await globalPage.locator('#quick-day-form').waitFor();
