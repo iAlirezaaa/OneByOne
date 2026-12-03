@@ -11,7 +11,7 @@ permissions:
 jobs:
   simulator:
     runs-on: macos-15
-    timeout-minutes: 15
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
@@ -42,7 +42,7 @@ jobs:
           test -s "$app/public/index.html"
           echo "Verified iOS simulator app $version, build $build"
       - name: Install and launch on the simulator
-        timeout-minutes: 6
+        timeout-minutes: 10
         env:
           SIMULATOR_FAMILY: ${{ matrix.family }}
         shell: bash

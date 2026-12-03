@@ -1,6 +1,11 @@
 name: Prepare Android pilot application
 on:
   workflow_dispatch:
+    inputs:
+      reminder_smoke:
+        description: Run the Android reminder reboot test
+        type: boolean
+        default: false
   push:
     branches: [main]
     paths:
@@ -34,6 +39,18 @@ jobs:
       - name: Compile debug APK and debug App Bundle
         working-directory: mobile/android
         run: ./gradlew assembleDebug bundleDebug
+      - name: Enable KVM for the Android emulator
+        if: inputs.reminder_smoke
+        run: sudo chmod a+rw /dev/kvm
+      - name: Verify reminder scheduling, cancellation, and reboot
+        if: inputs.reminder_smoke
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          script: node tests/android-reminder-smoke.mjs
       - name: Verify the packaged version and verify bundle signing and write checksums
         shell: bash
         run: |
