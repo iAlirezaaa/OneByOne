@@ -84,8 +84,12 @@
       "dependsOn": [],
       "title": "همگامی انتشار وب و سورس",
       "acceptance": "خروجی عمومی از SHA آزمون‌شده و نسخهٔ مشخص ساخته شود؛ provenance دو مسیر یکسان و بررسی HTTP/مرورگر ثبت شود؛ CI ناموفق هرگز منتشر نشود.",
-      "status": "todo",
-      "evidence": []
+      "status": "done",
+      "evidence": [
+        "GitHub Actions build 47203647531 passed on f97cdb5dd51ae2f41958266c51eb20af6493bfac. Both releases used its github-pages artifact after CI success.",
+        "Public mirror a473999 and owner-access Sites version 5 serve 2.0.0. All 36 CI payload files matched the Sites deployment archive by SHA-256.",
+        "2026-12-04 Tehran: Edge at 390px returned HTTP 200 on both live origins, fetched matching source-provenance.json and opened the rescue preview from Today. Private origin tested with owner authorization."
+      ]
     },
     {
       "id": "R0-04",
