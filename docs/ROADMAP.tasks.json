@@ -166,8 +166,12 @@
       ],
       "title": "قواعد انتشار و توقف انتشار",
       "acceptance": "شاخهٔ محافظت‌شده یا PR با CI، گزارش rollback، smoke test و شناسهٔ سورس؛ قاعدهٔ عدم انتشار در صورت خطا.",
-      "status": "todo",
-      "evidence": []
+      "status": "done",
+      "evidence": [
+        "PR #7 passed CI before merge. Main run 47210510279 passed browser smoke and produced the checksum-verified artifact for d34d4da.",
+        "Public Pages run 47210843934 and Sites version 7 delivered d34d4da. Live Sites provenance and sw.js matched the CI bytes.",
+        "docs/WEB-RELEASE.fa.md records stop criteria, rollback and verification. Rollback evidence is from isolated Git and browser drills using actual deployment packages. Production rollback was not exercised."
+      ]
     },
     {
       "id": "R0-10",
