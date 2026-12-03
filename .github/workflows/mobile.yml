@@ -31,10 +31,10 @@ jobs:
       - name: Prepare web asset sync
         working-directory: mobile
         run: npm run sync
-      - name: Compile debug APK
+      - name: Compile debug APK and debug App Bundle
         working-directory: mobile/android
-        run: ./gradlew assembleDebug
-      - name: Verify the packaged version and write the APK checksum
+        run: ./gradlew assembleDebug bundleDebug
+      - name: Verify the packaged version and verify bundle signing and write checksums
         shell: bash
         run: |
           set -euo pipefail
@@ -52,13 +52,16 @@ jobs:
           echo "Packaged Android version $actual_version, build $actual_build"
           test "$actual_version" = "$expected_version"
           test "$actual_build" = "$expected_build"
-          cd "$(dirname "$apk")"
-          sha256sum app-debug.apk > SHA256SUMS
-      - name: Upload unsigned-for-release debug APK
+          bundle=mobile/android/app/build/outputs/bundle/debug/app-debug.aab
+          report=$(LC_ALL=C jarsigner -verify "$bundle")
+          grep -Fxq 'jar verified.' <<< "$report"
+          mkdir -p mobile/android/pilot
+          cp "$apk" "$bundle" mobile/android/pilot/
+          cd mobile/android/pilot
+          sha256sum app-debug.apk app-debug.aab > SHA256SUMS
+      - name: Upload debug-only Android artifacts
         uses: actions/upload-artifact@v4
         with:
           name: OneByOne-android-debug
-          path: |
-            mobile/android/app/build/outputs/apk/debug/*.apk
-            mobile/android/app/build/outputs/apk/debug/SHA256SUMS
+          path: mobile/android/pilot/
           if-no-files-found: error
