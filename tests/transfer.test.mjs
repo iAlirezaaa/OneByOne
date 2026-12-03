@@ -66,3 +66,23 @@ test('restore preserves current running timer and its linked task',()=>{
  const a=defaults(),b=defaults();a.tasks=[cleanTask({id:'active',title:'Active'})];b.tasks=[cleanTask({id:'active',title:'File'})];a.timer={taskId:'active',id:'timer'};
  const result=prepareRestore(a,b,'file');assert.equal(result.timer.id,'timer');assert.equal(result.tasks[0].title,'Active');
 });
+
+test('calendar imports map instants to the destination zone and reject ambiguous floating times',()=>{
+ const zone={timeZone:'America/New_York'};
+ const input=cal(
+  ['UID:winter','DTSTART:20260101T020000Z'],
+  ['UID:summer','DTSTART;TZID=Europe/Paris:20260701T110000','DTEND;TZID=Europe/Paris:20260701T120000'],
+  ['UID:floating','DTSTART:20260701T090000'],
+  ['UID:gap','DTSTART:20260308T023000'],
+  ['UID:fold','DTSTART:20261101T013000'],
+  ['UID:holiday','DTSTART;VALUE=DATE:20260101']
+ );
+ const parsed=parseCalendar(input,zone);
+ assert.deepEqual(parsed.events.map(({uid,date,start})=>[uid,date,start]),[
+  ['winter','2025-12-31','21:00'],
+  ['summer','2026-07-01','05:00'],
+  ['floating','2026-07-01','09:00'],
+  ['holiday','2026-01-01','']
+ ]);
+ assert.equal(parsed.skipped.invalid,2);
+});

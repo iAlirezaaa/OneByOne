@@ -1,7 +1,12 @@
 import {validDate,localDate,shiftDate,timeToMinutes,minutesToTime,cleanTask} from './core.js';
 import {mergeBackup} from './integration.js';
 const LIMIT=12*1024*1024;
-export function calendarDate(value,params={}){
+function zonedParts(timeZone){
+ const format=new Intl.DateTimeFormat('en-CA',{timeZone,calendar:'gregory',numberingSystem:'latn',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
+ return instant=>Object.fromEntries(format.formatToParts(new Date(instant)).map(({type,value})=>[type,value]));
+}
+
+export function calendarDate(value,params={},destinationZone){
  const s=String(value||'').trim(),m=s.match(/^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})(Z)?)?$/);
  if(!m)return null;
  const date=m[1]+'-'+m[2]+'-'+m[3];if(!validDate(date))return null;
@@ -13,11 +18,14 @@ export function calendarDate(value,params={}){
  let instant;
  if(m[7]&&tz)return null;
  if(m[7])instant=new Date(`${date}T${time}:${m[6]}Z`).getTime();
- else if(tz){
+ else if(tz||destinationZone){
   try{
-   const format=new Intl.DateTimeFormat('en-CA',{timeZone:tz,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
-   const target=Date.UTC(+m[1],+m[2]-1,+m[3],+m[4],+m[5],+m[6]);
-   const asUTC=t=>{const p=Object.fromEntries(format.formatToParts(new Date(t)).map(x=>[x.type,x.value]));return Date.UTC(+p.year,+p.month-1,+p.day,+p.hour,+p.minute,+p.second);};
+   const parts=zonedParts(tz||destinationZone);
+   const target=Date.parse(`${date}T${time}:${m[6]}Z`);
+   const asUTC=t=>{
+    const p=parts(t);
+    return Date.parse(`${p.year.padStart(4,'0')}-${p.month}-${p.day}T${p.hour}:${p.minute}:${p.second}Z`);
+   };
    const offsets=new Set([-86400000,0,86400000].map(n=>asUTC(target+n)-(target+n)));
    const matches=[...offsets].map(o=>target-o).filter(t=>asUTC(t)===target);
    if(matches.length!==1)return null;
@@ -29,6 +37,12 @@ export function calendarDate(value,params={}){
   instant=d.getTime();
  }
  if(!Number.isFinite(instant))return null;
+ if(destinationZone){
+  try{
+   const p=zonedParts(destinationZone)(instant);
+   return {date:p.year.padStart(4,'0')+'-'+p.month+'-'+p.day,time:p.hour+':'+p.minute,instant,allDay:false};
+  }catch{return null;}
+ }
  const d=new Date(instant);
  return {date:localDate(d),time:minutesToTime(d.getHours()*60+d.getMinutes()),instant,allDay:false};
 }
@@ -45,7 +59,7 @@ function property(line){
  return {name,params,value:line.slice(index+1)};
 }
 
-export function parseCalendar(text){
+export function parseCalendar(text,{timeZone}={}){
  if(typeof text!=='string'||text.length>2*1024*1024)throw Error('فایل تقویم بزرگ‌تر از ۲ مگابایت است.');
  const lines=text.replace(/^\uFEFF/,'').replace(/\r\n|\r/g,'\n').replace(/\n[ \t]/g,'').split('\n');
  if(!lines.some(l=>l.trim().toUpperCase()==='BEGIN:VCALENDAR')||!lines.some(l=>l.trim().toUpperCase()==='END:VCALENDAR'))throw Error('فایل معتبر ICS انتخاب کن.');
@@ -60,7 +74,7 @@ export function parseCalendar(text){
     if(['RRULE','RDATE','EXDATE','RECURRENCE-ID'].some(k=>f.has(k)))skipped.recurring++;
     else if(f.get('STATUS')?.value.toUpperCase()==='CANCELLED')skipped.cancelled++;
     else {
-     const a=f.get('DTSTART'),b=f.get('DTEND'),s=a&&calendarDate(a.value,a.params),end=b&&calendarDate(b.value,b.params);
+     const a=f.get('DTSTART'),b=f.get('DTEND'),s=a&&calendarDate(a.value,a.params,timeZone),end=b&&calendarDate(b.value,b.params,timeZone);
      if(!s||(b&&!end))skipped.invalid++;
      else if(s.allDay){
       if((b&&(!end.allDay||end.date!==shiftDate(s.date,1)))||f.has('DURATION'))skipped.unsupported++;
