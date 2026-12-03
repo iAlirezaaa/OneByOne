@@ -1,0 +1,1021 @@
+{
+  "schema": 1,
+  "product": "OneByOne by HADES",
+  "revision": "2027-commercial-v1",
+  "asOf": "2026-12-04",
+  "baseline": {
+    "sourceCommit": "0e706c02796251c9a04739e50d6f6e6c7c5e7245",
+    "version": "2.0.0",
+    "webTestRun": 46532524719,
+    "androidDebugRun": 46532524654,
+    "notes": "Existing verified pilot; all listed items are remaining work or acceptance gates. No claim of commercial readiness."
+  },
+  "priorities": {
+    "P0": "release-critical",
+    "P1": "competitive/retention",
+    "P2": "conditional expansion"
+  },
+  "phases": [
+    {
+      "id": "R0",
+      "title": "Product contract & release foundation",
+      "target": "2026-12 – 2027-01",
+      "goal": "مالکیت، مسیر انتشار و جلوگیری از عقب‌گرد"
+    },
+    {
+      "id": "R1",
+      "title": "Mobile experience & language parity",
+      "target": "2027-01 – 2027-02",
+      "goal": "اپ قابل استفاده، سه زبان و تجربهٔ بومی"
+    },
+    {
+      "id": "R2",
+      "title": "Trust, accounts & synchronization",
+      "target": "2027-02 – 2027-04",
+      "goal": "دادهٔ پایدار، امن و قابل حمل"
+    },
+    {
+      "id": "R3",
+      "title": "Native subscriptions & private beta",
+      "target": "2027-03 – 2027-05",
+      "goal": "خرید واقعی در sandbox فروشگاه‌ها و آزمون دستگاه"
+    },
+    {
+      "id": "R4",
+      "title": "Store release & first customers",
+      "target": "2027-05 – 2027-06",
+      "goal": "انتشار مرحله‌ای تجاری مشروط به معیارها"
+    },
+    {
+      "id": "R5",
+      "title": "Competitive intelligence & growth",
+      "target": "2027-07 – 2027-12",
+      "goal": "رشد، مزیت تخصصی و اکوسیستم"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "R0-01",
+      "phase": "R0",
+      "priority": "P0",
+      "role": "owner",
+      "dependsOn": [],
+      "title": "احراز صلاحیت فروشنده و کشور/نهاد تجاری",
+      "acceptance": "مالک، کشور ثبت قانونی، نوع حساب توسعه‌دهنده، مدارک هویتی، حساب تسویه و وضعیت مالیاتی را برای هر فروشگاه تأیید کند؛ هیچ دورزدن محدودیت یا هویت نادرست.",
+      "status": "todo",
+      "evidence": []
+    },
+    {
+      "id": "R0-02",
+      "phase": "R0",
+      "priority": "P0",
+      "role": "product",
+      "dependsOn": [],
+      "title": "تعریف مخاطب و آزمون مسئله",
+      "acceptance": "۱۲ مصاحبهٔ رضایتمندانه با کاربران هدف؛ حداقل ۳ مسئلهٔ تکرارشونده و سناریوهای کاربرد؛ تصمیم مکتوب دربارهٔ گروه اول.",
+      "status": "todo",
+      "evidence": []
+    },
+    {
+      "id": "R0-03",
+      "phase": "R0",
+      "priority": "P0",
+      "role": "engineering",
+      "dependsOn": [],
+      "title": "همگامی انتشار وب و سورس",
+      "acceptance": "خروجی عمومی از SHA آزمون‌شده و نسخهٔ مشخص ساخته شود؛ provenance دو مسیر یکسان و بررسی HTTP/مرورگر ثبت شود؛ CI ناموفق هرگز منتشر نشود.",
+      "status": "todo",
+      "evidence": []
+    },
+    {
+      "id": "R0-04",
+      "phase": "R0",
+      "priority": "P0",
+      "role": "engineering",
+      "dependsOn": [],
+      "title": "قفل نسخه و ساخت قابل بازتولید",
+      "acceptance": "نسخهٔ وابستگی‌ها، lockfile، شمارهٔ نسخه و build number هماهنگ؛ ساخت از checkout پاک؛ checksum و changelog.",
+      "status": "todo",
+      "evidence": []
+    },
+    {
+      "id": "R0-05",
+      "phase": "R0",
+      "priority": "P0",
+      "role": "qa",
+      "dependsOn": [],
+      "title": "ماتریس قابلیت و رگرسیون",
+      "acceptance": "هر مسیر و زبان و پلتفرم دارای سناریوی تست و وضعیت واقعی؛ بررسی ورود تقویم و دادهٔ قبلی؛ گزارش تفاوت‌های EN/RU.",
+      "status": "todo",
+      "evidence": []
+    },
+    {
+      "id": "R0-06",
+      "phase": "R0",
+      "priority": "P0",
+      "role": "product",
+      "dependsOn": [],
+      "title": "تعریف شاخص‌ها و رویدادهای حداقلی",
+      "acceptance": "تعریف دقیق activation، W1/W4، crash-free، sync failures و paid conversion؛ فقط دادهٔ غیرمحتوایی با رضایت؛ بدون متن کار/مود/خواب.",
+      "status": "todo",
+      "evidence": []
+    },
+    {
+      "id": "R0-07",
+      "phase": "R0",
+      "priority": "P0",
+      "role": "owner",
+      "dependsOn": [
+        "R0-01"
+      ],
+      "title": "ثبت نام و شناسه‌های مالک",
+      "acceptance": "مالکیت نام و bundle ID/package ID و دامنه بررسی شود؛ حساب‌های توسعه‌دهنده/تسویه به نام قانونی مالک ثبت و MFA فعال شود.",
+      "status": "todo",
+      "evidence": []
+    },
+    {
+      "id": "R0-08",
+      "phase": "R0",
+      "priority": "P1",
+      "role": "design",
+      "dependsOn": [
+        "R0-02"
+      ],
+      "title": "سیستم طراحی و معماری اطلاعات",
+      "acceptance": "توکن‌های رنگ و فاصله، تایپوگرافی FA/EN/RU و حالت روشن/تیره؛ چهار مسیر اصلی حفظ؛ تست پنج کار اصلی بدون راهنما.",
+      "status": "todo",
+      "evidence": []
+    },
+    {
+      "id": "R0-09",
+      "phase": "R0",
+      "priority": "P0",
+      "role": "engineering",
+      "dependsOn": [
+        "R0-04"
+      ],
+      "title": "قواعد انتشار و توقف انتشار",
+      "acceptance": "شاخهٔ محافظت‌شده یا PR با CI، گزارش rollback، smoke test و شناسهٔ سورس؛ قاعدهٔ عدم انتشار در صورت خطا.",
+      "status": "todo",
+      "evidence": []
+    },
+    {
+      "id": "R0-10",
+      "phase": "R0",
+      "priority": "P1",
+      "role": "product",
+      "dependsOn": [
+        "R0-02",
+        "R0-06"
+      ],
+      "title": "آزمون قیمت و ارزش پیشنهادی",
+      "acceptance": "۲ یا ۳ پیشنهاد قیمت با مصاحبه/صفحهٔ انتظار بدون دریافت پول؛ دادهٔ اولیهٔ تمایل به پرداخت و هزینهٔ خدمت ثبت شود.",
+      "status": "todo",
+      "evidence": []
+    },
+    {
+      "id": "R1-01",
+      "phase": "R1",
+      "priority": "P0",
+      "role": "engineering",
+      "dependsOn": [
+        "R0-04"
+      ],
+      "title": "ساخت native پایدار Android",
+      "acceptance": "پروژهٔ Android قابل بازتولید، SDK مطابق سیاست زمان ارسال، debug نصب‌شده روی دستگاه واقعی و signed AAB آزمایشی از مسیر امن.",
+      "status": "todo",
+      "evidence": []
+    },
+    {
+      "id": "R1-02",
+      "phase": "R1",
+      "priority": "P0",
+      "role": "engineering",
+      "dependsOn": [
+        "R0-04"
+      ],
+      "title": "ساخت native iOS و iPadOS",
+      "acceptance": "پروژهٔ iOS قابل بازتولید روی macOS/Xcode، build simulator و دستگاه، signing آزمایشی/TestFlight پس از دسترسی مالک.",
+      "status": "todo",
+      "evidence": []
+    },
+    {
+      "id": "R1-03",
+      "phase": "R1",
+      "priority": "P0",
+      "role": "design",
+      "dependsOn": [
+        "R0-08"
+      ],
+      "title": "نمای خلوت و شخصی‌سازی روز",
+      "acceptance": "نمای Calm/Full، پنهان‌سازی پنل‌های فرعی بدون حذف داده، اندازهٔ متن و تراکم؛ سه زبان و تست مرورگر/دستگاه.",
+      "status": "todo",
+      "evidence": []
+    },
+    {
+      "id": "R1-04",
+      "phase": "R1",
+      "priority": "P0",
+      "role": "design",
+      "dependsOn": [
+        "R0-08"
+      ],
+      "title": "دسترسی سریع و ناوبری",
+      "acceptance": "منوی سریع، بازگشت سیستم، بازگردانی تمرکز پس از تغییر، Undo تکمیل بدون بازنویسی ویرایش جدید؛ تست لمس و صفحه‌کلید.",
+      "status": "todo",
+      "evidence": []
+    },
+    {
+      "id": "R1-05",
+      "phase": "R1",
+      "priority": "P0",
+      "role": "localization",
+      "dependsOn": [
+        "R0-05"
+      ],
+      "title": "برابری ترجمهٔ ابزارهای روزمره",
+      "acceptance": "عادت‌ها، مود، خواب، اهداف، گزارش، تکرار و دیالوگ‌ها به انگلیسی/روسی؛ متن کاربر هرگز ترجمهٔ اجباری نشود.",
+      "status": "todo",
+      "evidence": []
+    },
+    {
+      "id": "R1-06",
+      "phase": "R1",
+      "priority": "P0",
+      "role": "localization",
+      "dependsOn": [
+        "R1-05"
+      ],
+      "title": "ترجمهٔ حساب، بکاپ، خطا و پرداخت",
+      "acceptance": "همهٔ مسیرهای عرضه در FA/EN/RU بدون متن پنهان/فارسی ناخواسته؛ fallback فقط برای دادهٔ کاربر؛ بازبینی انسانی.",
+      "status": "todo",
+      "evidence": []
+    },
+    {
+      "id": "R1-07",
+      "phase": "R1",
+      "priority": "P0",
+      "role": "engineering",
+      "dependsOn": [
+        "R0-05"
+      ],
+      "title": "تقویم بین‌المللی مستقل از زبان",
+      "acceptance": "انتخاب شمسی/میلادی، آغاز هفته، ساعت ۱۲/۲۴، IANA timezone و DST، تست پایان ماه/کبیسه؛ تاریخ داخلی پایدار.",
+      "status": "todo",
+      "evidence": []
+    },
+    {
+      "id": "R1-08",
+      "phase": "R1",
+      "priority": "P0",
+      "role": "engineering",
+      "dependsOn": [
+        "R1-01",
+        "R1-02"
+      ],
+      "title": "یادآوری native و زمان‌بندی",
+      "acceptance": "اجازهٔ اعلان در زمان نیاز، یادآوری کار/عادت، تغییر/لغو بدون اعلان تکراری، تست خاموش/راه‌اندازی مجدد و timezone؛ بدون ادعای زمان‌بندی دقیق تضمینی.",
+      "status": "todo",
+      "evidence": []
+    },
+    {
+      "id": "R1-09",
+      "phase": "R1",
+      "priority": "P0",
+      "role": "engineering",
+      "dependsOn": [
+        "R1-01",
+        "R1-02"
+      ],
+      "title": "چرخهٔ حیات تایمر موبایل",
+      "acceptance": "پس‌زمینه، قفل صفحه، resume، تغییر ساعت، وقفه و پایان دقیق یک‌بار؛ تست واقعی هر دو سیستم، بدون زمان دوباره‌شمرده.",
+      "status": "todo",
+      "evidence": []
+    },
+    {
+      "id": "R1-10",
+      "phase": "R1",
+      "priority": "P0",
+      "role": "qa",
+      "dependsOn": [
+        "R1-03",
+        "R1-04",
+        "R1-05"
+      ],
+      "title": "دسترس‌پذیری و RTL/LTR",
+      "acceptance": "VoiceOver/TalkBack، متن بزرگ، کنتراست، هدف لمسی، کاهش حرکت، کنترل با کیبورد؛ WCAG 2.2 AA برای مسیرهای وب با تست دستی/خودکار.",
+      "status": "todo",
+      "evidence": []
+    },
+    {
+      "id": "R1-11",
+      "phase": "R1",
+      "priority": "P1",
+      "role": "engineering",
+      "dependsOn": [
+        "R1-01",
+        "R1-02"
+      ],
+      "title": "حس native و iPad",
+      "acceptance": "safe area، کیبورد، هپتیک اختیاری، تقسیم صفحهٔ iPad، orientation و Android back؛ عدم تداخل با داده.",
+      "status": "todo",
+      "evidence": []
+    },
+    {
+      "id": "R1-12",
+      "phase": "R1",
+      "priority": "P0",
+      "role": "qa",
+      "dependsOn": [
+        "R1-09",
+        "R1-10",
+        "R1-11"
+      ],
+      "title": "بودجهٔ کارایی و حافظه",
+      "acceptance": "روی دستگاه میان‌ردهٔ تعریف‌شده، P95 شروع سرد ≤۲.۵ ثانیه و ثبت سریع ≤۳۰۰ms؛ آزمون ۱۰هزار کار/۲۵۰ عادت با سنجش و عدم افت داده.",
+      "status": "todo",
+      "evidence": []
+    },
+    {
+      "id": "R1-13",
+      "phase": "R1",
+      "priority": "P1",
+      "role": "design",
+      "dependsOn": [
+        "R0-08"
+      ],
+      "title": "ورود نخست و نمونهٔ قابل حذف",
+      "acceptance": "شروع بدون حساب، انتخاب زبان و روز/ظرفیت، نمونهٔ اختیاری و ثبت اولین کار؛ بازگشت از همهٔ مراحل؛ بدون تحمیل اشتراک.",
+      "status": "todo",
+      "evidence": []
+    },
+    {
+      "id": "R2-01",
+      "phase": "R2",
+      "priority": "P0",
+      "role": "engineering",
+      "dependsOn": [
+        "R0-01"
+      ],
+      "title": "محیط staging مستقل",
+      "acceptance": "HTTPS، secrets manager، DB روی دیسک پایدار، محدودیت درخواست، خطا و health check، محیط جدا از production؛ عدم قرارگیری کلید در Git.",
+      "status": "todo",
+      "evidence": []
+    },
+    {
+      "id": "R2-02",
+      "phase": "R2",
+      "priority": "P0",
+      "role": "engineering",
+      "dependsOn": [
+        "R2-01"
+      ],
+      "title": "حساب واقعی و تأیید ایمیل",
+      "acceptance": "ثبت‌نام، تأیید ایمیل، بازیابی رمز، rate limit، جلسهٔ امن و خروج از همهٔ دستگاه‌ها؛ تست حملهٔ brute force و token reuse.",
+      "status": "todo",
+      "evidence": []
+    },
+    {
+      "id": "R2-03",
+      "phase": "R2",
+      "priority": "P0",
+      "role": "engineering",
+      "dependsOn": [
+        "R1-01",
+        "R1-02",
+        "R2-02"
+      ],
+      "title": "ذخیرهٔ امن نشست و فضای محلی",
+      "acceptance": "Keychain/Keystore، partition بر اساس حساب/guest، مهاجرت رضایتمندانهٔ داده؛ خروج هیچ دادهٔ حساب دیگری را نشان ندهد.",
+      "status": "todo",
+      "evidence": []
+    },
+    {
+      "id": "R2-04",
+      "phase": "R2",
+      "priority": "P0",
+      "role": "engineering",
+      "dependsOn": [
+        "R2-01"
+      ],
+      "title": "مدل دادهٔ نسخه‌دار و migration",
+      "acceptance": "شناسهٔ پایدار، schema migration برگشت‌پذیر، revision و tombstone؛ تصمیم SQLite/PostgreSQL بر اساس load test؛ حفظ پشتیبان‌های قدیمی.",
+      "status": "todo",
+      "evidence": []
+    },
+    {
+      "id": "R2-05",
+      "phase": "R2",
+      "priority": "P0",
+      "role": "engineering",
+      "dependsOn": [
+        "R2-03",
+        "R2-04"
+      ],
+      "title": "همگام‌سازی آفلاین‌محور",
+      "acceptance": "صف محلی پایدار، retry/backoff، idempotency، delta sync، تعارض فیلدها و حذف بدون احیای ناخواسته؛ تست شبکهٔ قطع و وصل دو دستگاه.",
+      "status": "todo",
+      "evidence": []
+    },
+    {
+      "id": "R2-06",
+      "phase": "R2",
+      "priority": "P0",
+      "role": "engineering",
+      "dependsOn": [
+        "R2-04"
+      ],
+      "title": "بکاپ خودکار مستقل",
+      "acceptance": "بکاپ رمزدار با retention و rotation، خارج از میزبان اصلی و کلید جدا، هش/اعتبارسنجی؛ اعلان خطا، حداقل روزانه.",
+      "status": "todo",
+      "evidence": []
+    },
+    {
+      "id": "R2-07",
+      "phase": "R2",
+      "priority": "P0",
+      "role": "qa",
+      "dependsOn": [
+        "R2-06"
+      ],
+      "title": "آزمون بازیابی و حذف از بکاپ",
+      "acceptance": "restore drill ماهانه، RPO≤۲۴ساعت RTO≤۴ساعت در pilot، tombstone جلوگیری از بازگشت حساب حذف‌شده؛ ثبت شواهد.",
+      "status": "todo",
+      "evidence": []
+    },
+    {
+      "id": "R2-08",
+      "phase": "R2",
+      "priority": "P0",
+      "role": "engineering",
+      "dependsOn": [
+        "R2-02",
+        "R2-04"
+      ],
+      "title": "خروجی و حذف حساب",
+      "acceptance": "حذف در اپ و مسیر وب، احراز دوباره، ابطال جلسات/پلاگین، حذف دادهٔ وابسته، سیاست نگهداری مستند؛ حذف حساب≠لغو اشتراک، راهنمای مدیریت.",
+      "status": "todo",
+      "evidence": []
+    },
+    {
+      "id": "R2-09",
+      "phase": "R2",
+      "priority": "P0",
+      "role": "engineering",
+      "dependsOn": [
+        "R2-02",
+        "R2-04"
+      ],
+      "title": "حریم خصوصی و کنترل‌های کاربر",
+      "acceptance": "ثبت جداگانهٔ رضایت sync و analytics، منع لاگ محتوای حساس، امکان export/disable؛ بررسی دادهٔ مود/خواب، حداقل‌سازی، جداسازی tenant.",
+      "status": "todo",
+      "evidence": []
+    },
+    {
+      "id": "R2-10",
+      "phase": "R2",
+      "priority": "P0",
+      "role": "qa",
+      "dependsOn": [
+        "R2-05",
+        "R2-07",
+        "R2-08",
+        "R2-09"
+      ],
+      "title": "بازبینی امنیت و آزمون نفوذ",
+      "acceptance": "تهدیدنگاری auth، IDOR، XSS، OAuth، backup، secrets؛ عدم نقص بحرانی/بالا باز و تست جداسازی حساب‌ها.",
+      "status": "todo",
+      "evidence": []
+    },
+    {
+      "id": "R2-11",
+      "phase": "R2",
+      "priority": "P1",
+      "role": "engineering",
+      "dependsOn": [
+        "R2-05"
+      ],
+      "title": "تقویم خارجی خواندنی و reconciliation",
+      "acceptance": "Google/Apple calendar با رضایت حداقلی، recurrence/exception/cancellation/UID، پیش‌نمایش اختلاف؛ رویداد خارجی را بدون اجازه تغییر ندهد.",
+      "status": "todo",
+      "evidence": []
+    },
+    {
+      "id": "R2-12",
+      "phase": "R2",
+      "priority": "P0",
+      "role": "engineering",
+      "dependsOn": [
+        "R2-01",
+        "R0-06"
+      ],
+      "title": "پایش سرویس و هزینه",
+      "acceptance": "health/uptime، latency و error rate، backup age، budget alerts، گزارش هزینهٔ هر کاربر بدون متن خصوصی؛ runbook عملیاتی.",
+      "status": "todo",
+      "evidence": []
+    },
+    {
+      "id": "R3-01",
+      "phase": "R3",
+      "priority": "P0",
+      "role": "product",
+      "dependsOn": [
+        "R0-10",
+        "R0-07"
+      ],
+      "title": "قرارداد پلن Free/Plus",
+      "acceptance": "ارزش جاری Plus، قیمت منطقه‌ای، عدم حذف قابلیت‌های رایگان فعلی، محدودیت هزینهٔ AI؛ شفافیت دوره/تمدید/لغو.",
+      "status": "todo",
+      "evidence": []
+    },
+    {
+      "id": "R3-02",
+      "phase": "R3",
+      "priority": "P0",
+      "role": "engineering",
+      "dependsOn": [
+        "R2-02",
+        "R3-01"
+      ],
+      "title": "مدل entitlement مشترک",
+      "acceptance": "شناسهٔ خرید وابسته به حساب، وضعیت pending/active/grace/expired/revoked/refunded، backend authoritative؛ جلوگیری از خرید تکراری و دسترسی جعلی.",
+      "status": "todo",
+      "evidence": []
+    },
+    {
+      "id": "R3-03",
+      "phase": "R3",
+      "priority": "P0",
+      "role": "engineering",
+      "dependsOn": [
+        "R1-02",
+        "R3-02"
+      ],
+      "title": "StoreKit 2 و App Store Server API",
+      "acceptance": "خرید sandbox، تأیید JWS/transaction، product/bundle/environment، restore، notification و replay؛ تراکنش جعلی دسترسی ندهد.",
+      "status": "todo",
+      "evidence": []
+    },
+    {
+      "id": "R3-04",
+      "phase": "R3",
+      "priority": "P0",
+      "role": "engineering",
+      "dependsOn": [
+        "R1-01",
+        "R3-02"
+      ],
+      "title": "Google Play Billing",
+      "acceptance": "purchase token verification سمت سرور، acknowledge در مهلت لازم، pending، RTDN، refund/revoke، محصول و package معتبر.",
+      "status": "todo",
+      "evidence": []
+    },
+    {
+      "id": "R3-05",
+      "phase": "R3",
+      "priority": "P0",
+      "role": "engineering",
+      "dependsOn": [
+        "R3-03",
+        "R3-04"
+      ],
+      "title": "اشتراک میان دستگاه‌ها",
+      "acceptance": "خرید iOS/Android روی همان حساب بازیابی شود؛ هیچ double charge؛ تعارض خریدها و انتقال حساب مدیریت شود.",
+      "status": "todo",
+      "evidence": []
+    },
+    {
+      "id": "R3-06",
+      "phase": "R3",
+      "priority": "P0",
+      "role": "design",
+      "dependsOn": [
+        "R3-01",
+        "R3-02"
+      ],
+      "title": "Paywall روشن و چندزبانه",
+      "acceptance": "قیمت و دوره از store، شرایط trial/renewal، restore و مدیریت، دسترسی رایگان واضح؛ بدون dark pattern.",
+      "status": "todo",
+      "evidence": []
+    },
+    {
+      "id": "R3-07",
+      "phase": "R3",
+      "priority": "P0",
+      "role": "engineering",
+      "dependsOn": [
+        "R3-05",
+        "R3-06"
+      ],
+      "title": "آفلاین و پایان اشتراک",
+      "acceptance": "cache entitlement با expiry و محدودیت مشخص؛ پس از پایان، داده و export کاربر محفوظ؛ عملکرد رایگان ادامه یابد.",
+      "status": "todo",
+      "evidence": []
+    },
+    {
+      "id": "R3-08",
+      "phase": "R3",
+      "priority": "P0",
+      "role": "qa",
+      "dependsOn": [
+        "R3-07"
+      ],
+      "title": "ماتریس خرید و لغو",
+      "acceptance": "sandbox روی دستگاه: خرید موفق/ناموفق، pending، trial، renewal، grace، downgrade، restore، refund، قطع شبکه و حذف حساب؛ ثبت نتایج.",
+      "status": "todo",
+      "evidence": []
+    },
+    {
+      "id": "R3-09",
+      "phase": "R3",
+      "priority": "P0",
+      "role": "product",
+      "dependsOn": [
+        "R2-09",
+        "R3-01"
+      ],
+      "title": "سیاست و مستندات فروش",
+      "acceptance": "privacy، terms، billing terms، data retention، پشتیبانی/لغو/بازپرداخت و داده‌نامهٔ SDK؛ بازبینی حقوقی/مالک قبل از انتشار.",
+      "status": "todo",
+      "evidence": []
+    },
+    {
+      "id": "R3-10",
+      "phase": "R3",
+      "priority": "P0",
+      "role": "qa",
+      "dependsOn": [
+        "R1-12",
+        "R2-10",
+        "R3-08"
+      ],
+      "title": "بتای خصوصی چندپلتفرمی",
+      "acceptance": "حداقل ۳۰ تا ۵۰ داوطلب هدف، iOS/Android و حداقل ۲ هفتهٔ استفاده؛ feedback با رضایت؛ شرایط Play closed test را در حساب مشمول تکمیل کن.",
+      "status": "todo",
+      "evidence": []
+    },
+    {
+      "id": "R3-11",
+      "phase": "R3",
+      "priority": "P0",
+      "role": "engineering",
+      "dependsOn": [
+        "R2-10",
+        "R3-10"
+      ],
+      "title": "رفع موانع بتا",
+      "acceptance": "هیچ bug بحرانی، از دست‌رفتن داده یا crash باز؛ معیارهای فعال‌سازی/کارایی با دادهٔ بتا و مشکلات پرتکرار اصلاح شوند.",
+      "status": "todo",
+      "evidence": []
+    },
+    {
+      "id": "R3-12",
+      "phase": "R3",
+      "priority": "P1",
+      "role": "engineering",
+      "dependsOn": [
+        "R3-02"
+      ],
+      "title": "تفکیک آزمایش و تولید پرداخت",
+      "acceptance": "کلیدهای sandbox/production، webhook امضا و reconciliation، feature flag خاموش تا پذیرش مالک؛ Stripe وب فقط پس از بررسی بازار مجاز.",
+      "status": "todo",
+      "evidence": []
+    },
+    {
+      "id": "R4-01",
+      "phase": "R4",
+      "priority": "P0",
+      "role": "owner",
+      "dependsOn": [
+        "R0-07",
+        "R3-09"
+      ],
+      "title": "تکمیل حساب‌های فروشگاه",
+      "acceptance": "قرارداد، مالیات، پرداخت بانکی، هویت، نقش‌ها و امنیت حساب‌ها؛ پذیرش شرایط هر storefront؛ هیچ اطلاعات جعلی.",
+      "status": "todo",
+      "evidence": []
+    },
+    {
+      "id": "R4-02",
+      "phase": "R4",
+      "priority": "P0",
+      "role": "engineering",
+      "dependsOn": [
+        "R2-10",
+        "R2-12",
+        "R3-11",
+        "R4-01"
+      ],
+      "title": "استقرار production و recovery",
+      "acceptance": "HTTPS، DB، کلیدها، بکاپ، SLA هدف، مانیتورینگ و rollback آزمایش‌شده؛ کلید در secrets؛ production با دادهٔ تست مخلوط نشود.",
+      "status": "todo",
+      "evidence": []
+    },
+    {
+      "id": "R4-03",
+      "phase": "R4",
+      "priority": "P0",
+      "role": "qa",
+      "dependsOn": [
+        "R1-12",
+        "R3-11"
+      ],
+      "title": "امضای release و انطباق SDK",
+      "acceptance": "AAB امضاشده، archive/IPA برای ارسال، build number افزایشی، SDK/API و نسخهٔ Billing طبق آخرین مقررات، تست نصب و upgrade.",
+      "status": "todo",
+      "evidence": []
+    },
+    {
+      "id": "R4-04",
+      "phase": "R4",
+      "priority": "P0",
+      "role": "design",
+      "dependsOn": [
+        "R3-10"
+      ],
+      "title": "صفحهٔ فروشگاه و ASO",
+      "acceptance": "نام/آیکن و اسکرین‌شات واقعی دستگاه در زبان‌های عرضه، توضیح دقیق، دستهٔ Productivity، نسخهٔ ویدیویی کوتاه؛ بدون ادعای تأییدنشده.",
+      "status": "todo",
+      "evidence": []
+    },
+    {
+      "id": "R4-05",
+      "phase": "R4",
+      "priority": "P0",
+      "role": "product",
+      "dependsOn": [
+        "R2-08",
+        "R3-09",
+        "R4-02"
+      ],
+      "title": "فرم‌های حریم خصوصی فروشگاه",
+      "acceptance": "App Privacy و Data safety مطابق رفتار واقعی SDK، age rating، privacy policy و web delete URL سالم، اطلاعات تماس پشتیبانی.",
+      "status": "todo",
+      "evidence": []
+    },
+    {
+      "id": "R4-06",
+      "phase": "R4",
+      "priority": "P0",
+      "role": "qa",
+      "dependsOn": [
+        "R4-02",
+        "R4-03",
+        "R3-08",
+        "R4-05"
+      ],
+      "title": "حساب reviewer و چک‌لیست بررسی",
+      "acceptance": "حساب تست و دادهٔ غیرواقعی، دسترسی به تمام قابلیت‌های قابل فروش، توضیح IAP و backend روشن، بدون placeholder؛ گزارش دو پلتفرم.",
+      "status": "todo",
+      "evidence": []
+    },
+    {
+      "id": "R4-07",
+      "phase": "R4",
+      "priority": "P0",
+      "role": "owner",
+      "dependsOn": [
+        "R4-04",
+        "R4-06"
+      ],
+      "title": "ارسال App Store و Google Play",
+      "acceptance": "ارسال با تأیید مالک، بررسی پاسخ فروشگاه و رفع موارد؛ هیچ ادعای انتشار پیش از قبول واقعی.",
+      "status": "todo",
+      "evidence": []
+    },
+    {
+      "id": "R4-08",
+      "phase": "R4",
+      "priority": "P0",
+      "role": "operations",
+      "dependsOn": [
+        "R4-07"
+      ],
+      "title": "عرضهٔ مرحله‌ای",
+      "acceptance": "عرضه در بازارهای تأییدشده، rollout مرحله‌ای Android و انتشار کنترل‌شده iOS؛ stop/rollback اگر خطا یا از دست رفتن داده.",
+      "status": "todo",
+      "evidence": []
+    },
+    {
+      "id": "R4-09",
+      "phase": "R4",
+      "priority": "P1",
+      "role": "product",
+      "dependsOn": [
+        "R4-04",
+        "R0-06"
+      ],
+      "title": "قیف بازاریابی و صفحهٔ فرود",
+      "acceptance": "وب‌سایت سه‌زبانه، لینک واقعی فروشگاه بعد از انتشار، waitlist اختیاری، ۳ کانال با CAC و conversion قابل سنجش؛ بدون پیام فریبنده.",
+      "status": "todo",
+      "evidence": []
+    },
+    {
+      "id": "R4-10",
+      "phase": "R4",
+      "priority": "P0",
+      "role": "operations",
+      "dependsOn": [
+        "R4-08"
+      ],
+      "title": "پشتیبانی و کیفیت بعد از عرضه",
+      "acceptance": "کانال پشتیبانی فعال، SLA پاسخ هدف ۲ روز کاری، triage روزانه، ثبت شکایت/بازپرداخت، monitoring و rollback.",
+      "status": "todo",
+      "evidence": []
+    },
+    {
+      "id": "R4-11",
+      "phase": "R4",
+      "priority": "P1",
+      "role": "product",
+      "dependsOn": [
+        "R4-08",
+        "R4-09"
+      ],
+      "title": "آزمون قیمت با cohort واقعی",
+      "acceptance": "آزمون کنترل‌شده قیمت/ارزش با قوانین storefront و حفظ شرایط مشترکان، حداقل sample معتبر؛ اندازه‌گیری conversion/churn/هزینه.",
+      "status": "todo",
+      "evidence": []
+    },
+    {
+      "id": "R5-01",
+      "phase": "R5",
+      "priority": "P1",
+      "role": "engineering",
+      "dependsOn": [
+        "R2-05",
+        "R4-08"
+      ],
+      "title": "Replan هوشمند و کنترل‌پذیر",
+      "acceptance": "پیشنهاد بازچینی با تقویم، زمان واقعی، انرژی و اولویت؛ preview/undo و حفاظت تعهد؛ بدون تغییر خودکار به‌صورت پیش‌فرض.",
+      "status": "todo",
+      "evidence": []
+    },
+    {
+      "id": "R5-02",
+      "phase": "R5",
+      "priority": "P1",
+      "role": "engineering",
+      "dependsOn": [
+        "R5-01"
+      ],
+      "title": "برآورد شخصی با توضیح و اعتماد",
+      "acceptance": "تخمین از سابقهٔ کافی با confidence و opt-in، مقایسه خطا و امکان خاموش‌کردن؛ عدم تشخیص پزشکی.",
+      "status": "todo",
+      "evidence": []
+    },
+    {
+      "id": "R5-03",
+      "phase": "R5",
+      "priority": "P1",
+      "role": "design",
+      "dependsOn": [
+        "R1-05",
+        "R4-08"
+      ],
+      "title": "مرور چندماهه و اهداف",
+      "acceptance": "اتصال اهداف/پروژه/عادت به اقدام و گزارش بصری؛ عدم ادعای علت و معلولی؛ تست کاربردپذیری.",
+      "status": "todo",
+      "evidence": []
+    },
+    {
+      "id": "R5-04",
+      "phase": "R5",
+      "priority": "P1",
+      "role": "engineering",
+      "dependsOn": [
+        "R1-08",
+        "R4-08"
+      ],
+      "title": "ویجت‌ها و Quick capture",
+      "acceptance": "WidgetKit و Android widgets/quick actions، اطلاعات حداقلی و حریم خصوصی روی lock screen؛ ثبت یک‌لمسی و sync درست.",
+      "status": "todo",
+      "evidence": []
+    },
+    {
+      "id": "R5-05",
+      "phase": "R5",
+      "priority": "P1",
+      "role": "engineering",
+      "dependsOn": [
+        "R1-09",
+        "R5-04"
+      ],
+      "title": "Live Activities و ابزارهای تمرکز native",
+      "acceptance": "فعالیت زنده/اعلان کنترل تایمر، App Intents/Shortcuts و ابزار Android مناسب، تست بدون شبکه؛ بررسی قابلیت واقعی سیستم.",
+      "status": "todo",
+      "evidence": []
+    },
+    {
+      "id": "R5-06",
+      "phase": "R5",
+      "priority": "P1",
+      "role": "engineering",
+      "dependsOn": [
+        "R2-10",
+        "R2-05"
+      ],
+      "title": "پلاگین ChatGPT تولیدی",
+      "acceptance": "MCP استاندارد، OAuth/PKCE معتبر، scope خواندن/نوشتن، تأیید اقدام، revoke و تست account isolation؛ انتشار فقط پس از بررسی و پذیرش OpenAI.",
+      "status": "todo",
+      "evidence": []
+    },
+    {
+      "id": "R5-07",
+      "phase": "R5",
+      "priority": "P1",
+      "role": "engineering",
+      "dependsOn": [
+        "R2-11",
+        "R4-08"
+      ],
+      "title": "ادغام تقویم و واردکننده‌های رقبا",
+      "acceptance": "تقویم دوطرفه اختیاری با preview و conflict; import مستند از CSV/ICS و ابزارهای دارای API مجاز؛ بدون scraping خصوصی.",
+      "status": "todo",
+      "evidence": []
+    },
+    {
+      "id": "R5-08",
+      "phase": "R5",
+      "priority": "P2",
+      "role": "product",
+      "dependsOn": [
+        "R4-08",
+        "R5-03"
+      ],
+      "title": "چالش‌ها و قالب‌های تخصصی",
+      "acceptance": "چالش ۷/۳۰/۹۰ روزه اختیاری، قالب دانشجو/فریلنسر/خلاق؛ عدم امتیازدهی شرم‌آور یا streak اجباری؛ تست retention.",
+      "status": "todo",
+      "evidence": []
+    },
+    {
+      "id": "R5-09",
+      "phase": "R5",
+      "priority": "P2",
+      "role": "engineering",
+      "dependsOn": [
+        "R2-09",
+        "R5-02"
+      ],
+      "title": "دستیار هوش مصنوعی اختیاری",
+      "acceptance": "پردازش با رضایت/حداقل داده، قیمت و سقف مصرف مشخص، پاسخ توضیح‌پذیر، هیچ نوشتن/ارسال بدون تأیید؛ اگر هزینه توجیه نشد عرضه نکن.",
+      "status": "todo",
+      "evidence": []
+    },
+    {
+      "id": "R5-10",
+      "phase": "R5",
+      "priority": "P2",
+      "role": "localization",
+      "dependsOn": [
+        "R1-06",
+        "R4-11"
+      ],
+      "title": "زبان‌های بازار جدید",
+      "acceptance": "اولویت بر اساس دادهٔ تقاضا؛ عربی و یک زبان اروپایی نامزد؛ ترجمهٔ انسانی، RTL و تقویم، پشتیبانی واقعی.",
+      "status": "todo",
+      "evidence": []
+    },
+    {
+      "id": "R5-11",
+      "phase": "R5",
+      "priority": "P2",
+      "role": "engineering",
+      "dependsOn": [
+        "R4-08",
+        "R5-04"
+      ],
+      "title": "Apple Watch و Wear OS / دسکتاپ",
+      "acceptance": "ابتدا بررسی تقاضا؛ نمونهٔ فقط ثبت/تمرکز، همگامی و مصرف باتری؛ توسعه تنها اگر ارزش سنجیده شود.",
+      "status": "todo",
+      "evidence": []
+    },
+    {
+      "id": "R5-12",
+      "phase": "R5",
+      "priority": "P1",
+      "role": "product",
+      "dependsOn": [
+        "R4-10",
+        "R4-11"
+      ],
+      "title": "بازنگری فصلی کسب‌وکار",
+      "acceptance": "cohort retention، اشتراک، churn، درآمد خالص، هزینهٔ سرور و support؛ حذف/تعویق قابلیت بدون ارزش و تصمیم فصل بعد.",
+      "status": "todo",
+      "evidence": []
+    },
+    {
+      "id": "R5-13",
+      "phase": "R5",
+      "priority": "P2",
+      "role": "product",
+      "dependsOn": [
+        "R5-12"
+      ],
+      "title": "اشتراک خانوادگی/تیمی یا B2B",
+      "acceptance": "ابتدا شواهد تقاضا و threat model اشتراک داده؛ جدا از محصول فردی؛ عدم ساخت قبل از تایید بازار.",
+      "status": "todo",
+      "evidence": []
+    }
+  ]
+}

@@ -21,6 +21,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Validate commercial roadmap dependencies
+        run: npm run roadmap:check
       - name: Test scheduling, persistence and exports
         run: npm test
       - name: Check research, links and downloadable assets

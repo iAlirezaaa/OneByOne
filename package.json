@@ -12,7 +12,9 @@
     "server:start": "node server/api.mjs",
     "db:backup": "node server/backup.mjs create",
     "db:restore": "node server/backup.mjs restore",
-    "mobile:prepare": "node mobile/prepare.mjs"
+    "mobile:prepare": "node mobile/prepare.mjs",
+    "roadmap": "node scripts/roadmap.mjs",
+    "roadmap:check": "node scripts/roadmap.mjs --check"
   },
   "engines": {
     "node": ">=22"
