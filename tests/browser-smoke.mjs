@@ -195,6 +195,41 @@ try{
  assert.equal(await globalPage.evaluate(()=>JSON.parse(localStorage.getItem('hades.onebyone.v1')).tasks.length),3);
  assert.deepEqual(globalErrors,[]);await globalContext.close();
 
+ // Clock display and planner date are independent of device time and language.
+ for(const locale of ['fa','en','ru']){
+  const clockPage=await browser.newPage({timezoneId:'UTC'});
+  try{
+   await clockPage.clock.install({time:new Date('2026-03-08T02:00:00Z')});
+   await clockPage.goto(base+'#/settings');
+   await clockPage.evaluate(async locale=>{
+    const {defaults,cleanTask,STORAGE_KEY}=await import('/assets/core.js');
+    const data=defaults();
+    data.settings.locale=locale;
+    data.tasks=[cleanTask({id:'saturday',title:'Saturday',date:'2026-03-07',start:'13:05'}),
+     cleanTask({id:'sunday',title:'Sunday',date:'2026-03-08',start:'13:05'})];
+    localStorage.setItem(STORAGE_KEY,JSON.stringify(data));
+   },locale);
+   await clockPage.reload();
+   await clockPage.locator('#pref-hour-format').selectOption('12');
+   await clockPage.locator('#pref-plannerZone').selectOption('America/New_York');
+   await clockPage.locator('#preferences-form button[type=submit]').click();
+   await clockPage.waitForFunction(()=>{
+    const {settings}=JSON.parse(localStorage.getItem('hades.onebyone.v1'));
+    return settings.hourFormat==='12'&&settings.plannerZone==='America/New_York';
+   });
+   await clockPage.reload();
+   assert.equal(await clockPage.locator('#pref-hour-format').inputValue(),'12');
+   assert.equal(await clockPage.locator('#pref-plannerZone').inputValue(),'America/New_York');
+   await clockPage.goto(base+'#/today');
+   const task=clockPage.locator('#task-list [data-task=saturday] .task-main b');
+   const clock=await task.textContent();
+   assert.match(clock,locale==='fa'?/۱:۰۵/:/1:05/);
+   assert.doesNotMatch(clock,/13:05/);
+   assert.equal(await clockPage.locator('[data-task=sunday]').count(),0);
+   assert.equal(await clockPage.evaluate(()=>JSON.parse(localStorage.getItem('hades.onebyone.v1')).tasks[0].start),'13:05');
+  }finally{await clockPage.close();}
+ }
+
  // The same replan can be applied, started and undone in every workspace.
  for(const locale of ['fa','en','ru']){
   const replan=await browser.newPage({viewport:{width:390,height:844}});
@@ -229,6 +264,43 @@ try{
    assert.deepEqual(replanErrors,[]);
   }finally{await replan.close();}
  }
+
+ // Returning after midnight must settle the same timer once across open tabs.
+ const focusContext=await browser.newContext({timezoneId:'UTC'});
+ try{
+  const first=await focusContext.newPage(),second=await focusContext.newPage();
+  const clockStart=new Date('2026-03-08T04:54:00Z');
+  for(const tab of [first,second]){
+   await tab.clock.install({time:clockStart});
+   await tab.goto(base+'#/focus');
+  }
+  await first.evaluate(async()=>{
+   const {defaults,cleanTask,STORAGE_KEY}=await import('/assets/core.js');
+   const data=defaults();
+   data.settings.plannerZone='America/New_York';
+   data.tasks=[cleanTask({id:'related',title:'Original title'})];
+   data.timer={id:'expiry',mode:'focus',total:120,remaining:120,deadline:Date.parse('2026-03-08T04:55:00Z'),taskId:'related'};
+   localStorage.setItem(STORAGE_KEY,JSON.stringify(data));
+  });
+  for(const tab of [first,second]){
+   await tab.reload();
+   await tab.locator('#timer-value').waitFor();
+  }
+  await first.evaluate(()=>{
+   const key='hades.onebyone.v1';
+   const data=JSON.parse(localStorage.getItem(key));
+   data.tasks[0].title='Saved after loading both tabs';
+   localStorage.setItem(key,JSON.stringify(data));
+  });
+  await Promise.all([first,second].map(tab=>tab.clock.fastForward(16*60000)));
+  await first.waitForFunction(()=>JSON.parse(localStorage.getItem('hades.onebyone.v1')).timer===null);
+  const completed=await second.evaluate(()=>JSON.parse(localStorage.getItem('hades.onebyone.v1')));
+  assert.equal(completed.sessions.length,1);
+  assert.equal(completed.sessions[0].date,'2026-03-07');
+  assert.equal(completed.sessions[0].at,'2026-03-08T04:55:00.000Z');
+  assert.equal(completed.tasks[0].actual,2);
+  assert.equal(completed.tasks[0].title,'Saved after loading both tabs');
+ }finally{await focusContext.close();}
 
  assert.deepEqual(errors,[]);console.log('Browser smoke passed: goals, projects, steps, recurring tasks, Persian calendar, sleep, time simulator, mobile layouts.');
 }finally{await browser?.close();server.kill();}

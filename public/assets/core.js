@@ -148,7 +148,8 @@ export function timerRemaining(timer, now=Date.now()) { return timer ? Math.max(
 export function finishTimer(state, now=Date.now()) {
   const t=state.timer;if(!t)return state;
   const left=timerRemaining(t,now);const minutes=Math.max(0,Math.round((t.total-left)/60));
-  if(t.mode==='focus'&&minutes>0&&!state.sessions.some(s=>s.id===t.id)) {state.sessions.push({id:t.id,taskId:t.taskId,date:plannerClock(state.settings,new Date(now)).date,minutes,at:new Date(now).toISOString()});const task=state.tasks.find(x=>x.id===t.taskId);if(task)task.actual+=minutes;}
+  const finishedAt=new Date(t.deadline===null?now:Math.min(now,t.deadline));
+  if(t.mode==='focus'&&minutes>0&&!state.sessions.some(s=>s.id===t.id)) {state.sessions.push({id:t.id,taskId:t.taskId,date:plannerClock(state.settings,finishedAt).date,minutes,at:finishedAt.toISOString()});const task=state.tasks.find(x=>x.id===t.taskId);if(task)task.actual+=minutes;}
   state.timer=null;return state;
 }
 export function exportMarkdown(state,date,week=false) {
@@ -162,6 +163,16 @@ export function exportCSV(tasks) {const cell=x=>{let s=String(x??'');if(/^[\t\r\
 function icsEscape(s) { return String(s).replace(/\\/g,'\\\\').replace(/\r\n|\r|\n/g,'\\n').replace(/;/g,'\\;').replace(/,/g,'\\,'); }
 export function exportICS(tasks) {
   let lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Hades//OneByOne//FA','CALSCALE:GREGORIAN','METHOD:PUBLISH'];
-  for(const t of tasks.filter(t=>t.date&&t.start&&!t.done)) {const start=new Date(`${t.date}T${t.start}:00`),end=new Date(start.getTime()+t.estimate*60000);const fmt=d=>localDate(d).replaceAll('-','')+'T'+`${String(d.getHours()).padStart(2,'0')}${String(d.getMinutes()).padStart(2,'0')}00`;const safeId=encodeURIComponent(t.id);lines.push('BEGIN:VEVENT',`UID:${safeId}@onebyone.hades`,`DTSTAMP:${new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'')}`,`DTSTART:${fmt(start)}`,`DTEND:${fmt(end)}`,`SUMMARY:${icsEscape(t.title)}`,`DESCRIPTION:${icsEscape([t.next,t.trigger?`اگر ${t.trigger}`:''].filter(Boolean).join('\n'))}`,'END:VEVENT');}
+  // ICS timestamps without a TZID or Z represent wall time. Use UTC only for arithmetic.
+  const stamp=d=>d.toISOString().slice(0,19).replace(/[-:]/g,'');
+  const exportedAt=stamp(new Date())+'Z';
+  for(const task of tasks.filter(t=>t.date&&t.start&&!t.done)){
+    const start=new Date(`${task.date}T${task.start}:00Z`);
+    const end=new Date(start.getTime()+task.estimate*60000);
+    const description=[task.next,task.trigger?`اگر ${task.trigger}`:''].filter(Boolean).join('\n');
+    lines.push('BEGIN:VEVENT',`UID:${encodeURIComponent(task.id)}@onebyone.hades`,`DTSTAMP:${exportedAt}`,
+      `DTSTART:${stamp(start)}`,`DTEND:${stamp(end)}`,`SUMMARY:${icsEscape(task.title)}`,
+      `DESCRIPTION:${icsEscape(description)}`,'END:VEVENT');
+  }
   lines.push('END:VCALENDAR');return lines.map(line=>{let parts=[],piece='',bytes=0;for(const ch of line){const n=new TextEncoder().encode(ch).length;if(bytes+n>73){parts.push(piece);piece=' ';bytes=1;}piece+=ch;bytes+=n;}parts.push(piece);return parts.join('\r\n');}).join('\r\n')+'\r\n';
 }

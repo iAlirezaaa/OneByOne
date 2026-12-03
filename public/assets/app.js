@@ -484,7 +484,32 @@ function refreshCarry(){
 }
 function makeTimer(mode='focus',taskId=''){const total=(mode==='focus'?state.settings.focusMinutes:state.settings.breakMinutes)*60;return {id:uid(),mode,total,remaining:total,deadline:null,taskId,startedAt:new Date().toISOString()};}
 function download(content,filename,type){const blob=new Blob([content],{type});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);}
-function updateTimerUI(){const t=state.timer;const seconds=t?timerRemaining(t):state.settings.focusMinutes*60;const value=`${String(Math.floor(seconds/60)).padStart(2,'0')}:${String(seconds%60).padStart(2,'0')}`;const display=document.querySelector('#timer-value');if(display)display.textContent=value;document.querySelectorAll('[data-timer-mini]').forEach(el=>el.textContent=value);const face=document.querySelector('.timer-face');if(face)face.style.setProperty('--progress',`${t?(1-seconds/t.total)*100:0}%`);const status=document.querySelector('#timer-state');if(status)status.textContent=t?.deadline?(t.mode==='focus'?T('یک کار، همین حالا.','Focusing.','Фокус.'):T('کمی از صفحه فاصله بگیر.','Take a short break.','Сделайте перерыв.')):t?T('مکث؛ هر وقت آماده بودی.','Paused.','Пауза.'):T('آماده برای شروع','Ready to start','Готово к началу');if(t?.deadline&&seconds===0){const mode=t.mode;finishTimer(state);persist();render();toast(mode==='focus'?T("این نوبت ثبت شد. وقت یک استراحت کوتاه است.","Session logged. Time for a short break.","Сессия записана. Время для перерыва."):T("زمان استراحت تمام شد. برای قدم بعدی آماده‌ای؟","Break finished. Ready for the next step?","Перерыв окончен. Готовы к следующему шагу?"));}}
+let settlingFocusTimer=false;
+function settleFocusTimer(id,expired){
+ if(settlingFocusTimer)return;
+ settlingFocusTimer=true;
+ withTaskWrite(()=>{
+  try{
+   const current=readCurrentTaskState(),timer=current.timer,now=Date.now();
+   if(timer?.id!==id||(expired&&(!timer.deadline||timerRemaining(timer,now)>0))){
+    state=current;
+    render();
+    return;
+   }
+   const previous=state;
+   state=finishTimer(current,now);
+   if(!persist()){state=previous;return;}
+   render();
+   if(!expired)toast(T('زمان سپری‌شدهٔ نوبت ثبت شد. خود کار را جداگانه تکمیل کن.','Elapsed time recorded. Complete the task separately.','Время записано. Завершите задачу отдельно.'));
+   else if(timer.mode==='focus')toast(T('این نوبت ثبت شد. وقت یک استراحت کوتاه است.','Session logged. Time for a short break.','Сессия записана. Время для перерыва.'));
+   else toast(T('زمان استراحت تمام شد. برای قدم بعدی آماده‌ای؟','Break finished. Ready for the next step?','Перерыв окончен. Готовы к следующему шагу?'));
+  }finally{settlingFocusTimer=false;}
+ },()=>{
+  settlingFocusTimer=false;
+  toast(T('ثبت نوبت ممکن نشد.','Could not save the session.','Не удалось сохранить сессию.'));
+ });
+}
+function updateTimerUI(){const t=state.timer;const seconds=t?timerRemaining(t):state.settings.focusMinutes*60;const value=`${String(Math.floor(seconds/60)).padStart(2,'0')}:${String(seconds%60).padStart(2,'0')}`;const display=document.querySelector('#timer-value');if(display)display.textContent=value;document.querySelectorAll('[data-timer-mini]').forEach(el=>el.textContent=value);const face=document.querySelector('.timer-face');if(face)face.style.setProperty('--progress',`${t?(1-seconds/t.total)*100:0}%`);const status=document.querySelector('#timer-state');if(status)status.textContent=t?.deadline?(t.mode==='focus'?T('یک کار، همین حالا.','Focusing.','Фокус.'):T('کمی از صفحه فاصله بگیر.','Take a short break.','Сделайте перерыв.')):t?T('مکث؛ هر وقت آماده بودی.','Paused.','Пауза.'):T('آماده برای شروع','Ready to start','Готово к началу');if(t?.deadline&&seconds===0)settleFocusTimer(t.id,true);}
 
 document.addEventListener('click',event=>{if(document.body.classList.contains('menu-open')&&!event.target.closest('.sidebar,[data-action="menu"]'))document.body.classList.remove('menu-open');if(event.target.closest('.skip-link')){event.preventDefault();document.querySelector('#main')?.focus();document.querySelector('#main')?.scrollIntoView();return;}const el=event.target.closest('[data-action]');if(!el)return;const a=el.dataset.action,id=el.dataset.id;if(a.startsWith('account-')){void account.action(a,id);return;}switch(a){
   case 'home-tools':event.preventDefault();document.querySelector('#tools')?.scrollIntoView({behavior:'smooth'});break;
@@ -542,7 +567,7 @@ document.addEventListener('click',event=>{if(document.body.classList.contains('m
   case 'auto-schedule':{const result=autoSchedule(state,selectedDate);state.tasks=result.tasks;persist();render();toast(result.count?`${fa(result.count)} کار در زمان‌های خالی قرار گرفت.${result.skipped.length?` برای ${fa(result.skipped.length)} کار جا نبود؛ بدون ساعت باقی ماند.`:''}`:'بازهٔ کافی یا کارِ بدون ساعت پیدا نشد. ظرفیت و بازهٔ کاری را بررسی کن.');break;}
   case 'focus-task':if(state.timer){navigate('focus');toast('یک نوبت از قبل باز است. برای تغییر کار، اول آن را تمام کن.');}else{state.timer=makeTimer('focus',id);persist();navigate('focus');}break;
   case 'toggle-timer':{if(!state.timer)state.timer=makeTimer('focus',document.querySelector('#focus-task')?.value||'');const t=state.timer;if(t.deadline){t.remaining=timerRemaining(t);t.deadline=null;}else{t.taskId=document.querySelector('#focus-task')?.value||t.taskId;t.deadline=Date.now()+t.remaining*1000;}persist();render();break;}
-  case 'finish-timer':if(state.timer){finishTimer(state);persist();render();toast(T("زمان سپری‌شدهٔ نوبت ثبت شد. خود کار را جداگانه تکمیل کن.","Elapsed time recorded. Complete the task separately.","Время записано. Завершите задачу отдельно."));}break;
+  case 'finish-timer':if(state.timer)settleFocusTimer(state.timer.id,false);break;
   case 'reset-timer':if(!state.timer||confirm(T("تایمر بدون ثبت زمانِ این نوبت از نو شروع شود؟","Reset without recording this session?","Сбросить таймер без записи сессии?"))){const mode=state.timer?.mode||'focus',task=state.timer?.taskId||'';state.timer=makeTimer(mode,task);persist();render();}break;
   case 'timer-mode':if(state.timer&&state.timer.total!==timerRemaining(state.timer)&&!confirm(T("نوبت فعلی بدون ثبت زمان کنار گذاشته شود؟","Discard this session without logging time?","Сбросить сессию без записи времени?")))break;state.timer=makeTimer(el.dataset.value);persist();render();break;
   case 'duration':if(state.timer?.deadline){toast(T("برای تغییر مدت، ابتدا نوبت را مکث یا تمام کن.","Pause or finish the session first.","Сначала приостановите или завершите сессию."));break;}if(state.timer&&timerRemaining(state.timer)<state.timer.total&&!confirm('تغییر مدت، زمان نوبت مکث‌شده را از نو شروع می‌کند. ادامه می‌دهی؟'))break;state.settings.focusMinutes=Number(el.dataset.value);if(state.timer)state.timer=makeTimer(state.timer.mode,state.timer.taskId);persist();render();break;

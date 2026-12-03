@@ -217,3 +217,21 @@ test('ICS text does not emit bare carriage returns from imported descriptions',(
   const ics=exportICS([makeTask('a',{start:'10:00',next:'متن\rادامه'})]);
   assert.equal(ics.replace(/\r\n/g,'').includes('\r'),false);
 });
+
+test('focus finishing after a late resume is recorded on the planned end date',()=>{
+ const state=defaults();
+ state.settings.plannerZone='America/New_York';
+ const deadline=Date.parse('2026-03-08T04:55:00Z');
+ state.timer={id:'late-resume',mode:'focus',total:1500,remaining:1500,deadline,taskId:''};
+ finishTimer(state,Date.parse('2026-03-08T05:10:00Z'));
+ assert.equal(state.sessions[0].date,'2026-03-07');
+ assert.equal(state.sessions[0].at,'2026-03-08T04:55:00.000Z');
+ assert.equal(state.sessions[0].minutes,25);
+});
+
+test('ICS export preserves floating task times across a device DST transition',()=>{
+ const task=makeTask('dst',{date:'2026-03-08',start:'02:30',estimate:60});
+ const ics=exportICS([task]);
+ assert.match(ics,/^DTSTART:20260308T023000\r?$/m);
+ assert.match(ics,/^DTEND:20260308T033000\r?$/m);
+});
