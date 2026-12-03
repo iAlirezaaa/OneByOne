@@ -183,5 +183,40 @@ try{
  assert.equal(await globalPage.evaluate(()=>JSON.parse(localStorage.getItem('hades.onebyone.v1')).tasks.length),3);
  assert.deepEqual(globalErrors,[]);await globalContext.close();
 
+ // The same replan can be applied, started and undone in every workspace.
+ for(const locale of ['fa','en','ru']){
+  const replan=await browser.newPage({viewport:{width:390,height:844}});
+  const replanErrors=[];
+  replan.on('pageerror',error=>replanErrors.push(error.message));
+  try{
+   await replan.clock.install({time:new Date(2026,11,4,10)});
+   await replan.goto(base+'#/today');
+   await replan.evaluate(async locale=>{
+    const {defaults,cleanTask,localDate,STORAGE_KEY}=await import('/assets/core.js');
+    const data=defaults();
+    data.settings.locale=locale;
+    data.tasks=['first','second'].map(id=>cleanTask({id,title:id,date:localDate(),estimate:30}));
+    localStorage.setItem(STORAGE_KEY,JSON.stringify(data));
+   },locale);
+   await replan.reload();
+   const read=()=>replan.evaluate(()=>JSON.parse(localStorage.getItem('hades.onebyone.v1')));
+   const before=(await read()).tasks;
+   await replan.locator('[data-action=rescue]:visible').first().click();
+   await replan.locator('#rescue-budget button').click();
+   await replan.locator('#rescue-apply button.primary').click();
+   assert.notEqual((await read()).tasks[1].date,before[1].date);
+   await replan.locator('[data-action=rescue-focus]').click();
+   const timer=(await read()).timer;
+   assert.equal(timer.taskId,before[0].id);
+   assert.ok(timer.deadline);
+   await replan.goto(base+'#/today');
+   await replan.reload();
+   await replan.locator('[data-action=rescue-undo]').click();
+   assert.deepEqual((await read()).tasks,before);
+   assert.equal((await read()).timer.id,timer.id);
+   assert.deepEqual(replanErrors,[]);
+  }finally{await replan.close();}
+ }
+
  assert.deepEqual(errors,[]);console.log('Browser smoke passed: goals, projects, steps, recurring tasks, Persian calendar, sleep, time simulator, mobile layouts.');
 }finally{await browser?.close();server.kill();}
