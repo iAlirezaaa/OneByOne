@@ -13,6 +13,6 @@ const commit = execFileSync('git', ['rev-parse', 'HEAD'], {cwd:root, encoding:'u
 if (process.env.GITHUB_SHA && process.env.GITHUB_SHA !== commit) {
   throw new Error('Checkout does not match the workflow commit.');
 }
-await writeFile(path.join(root, 'dist/release.json'), JSON.stringify({version, commit}) + '\n');
+await writeFile(path.join(root, 'dist/source-provenance.json'), JSON.stringify({repository:'https://github.com/iAlirezaaa/OneByOne', version, commit}, null, 2) + '\n');
 await writeFile(path.join(root, 'dist/.nojekyll'), '');
 console.log('Built OneByOne in dist/ — no network dependencies.');
