@@ -1,10 +1,9 @@
-import { localDate, validDate, dailyMetrics, timeToMinutes, PRIORITIES } from './core.js';
+import { plannerClock, validDate, dailyMetrics, timeToMinutes, PRIORITIES } from './core.js';
 import {dailyFocus} from './flow.js';
 
 export function nextTask(state, options={}, now=new Date()){
- const date=localDate(now), budget=[15,30,60,90].includes(options.minutes)?options.minutes:30;
+ const {date,minute}=plannerClock(state.settings,now), budget=[15,30,60,90].includes(options.minutes)?options.minutes:30;
  const levels=['low','medium','high'], energy=levels.includes(options.energy)?options.energy:'any';
- const minute=now.getHours()*60+now.getMinutes()+(now.getSeconds()+now.getMilliseconds()/1000)/60;
  const open=state.tasks.filter(t=>t.date===date&&!t.done);
  if(state.timer)return {kind:'timer',budget,window:0};
  if(!open.length)return {kind:'empty',budget,window:budget};
