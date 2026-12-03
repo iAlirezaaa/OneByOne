@@ -195,6 +195,41 @@ try{
  assert.equal(await globalPage.evaluate(()=>JSON.parse(localStorage.getItem('hades.onebyone.v1')).tasks.length),3);
  assert.deepEqual(globalErrors,[]);await globalContext.close();
 
+ // Clock display and planner date are independent of device time and language.
+ for(const locale of ['fa','en','ru']){
+  const clockPage=await browser.newPage({timezoneId:'UTC'});
+  try{
+   await clockPage.clock.install({time:new Date('2026-03-08T02:00:00Z')});
+   await clockPage.goto(base+'#/settings');
+   await clockPage.evaluate(async locale=>{
+    const {defaults,cleanTask,STORAGE_KEY}=await import('/assets/core.js');
+    const data=defaults();
+    data.settings.locale=locale;
+    data.tasks=[cleanTask({id:'saturday',title:'Saturday',date:'2026-03-07',start:'13:05'}),
+     cleanTask({id:'sunday',title:'Sunday',date:'2026-03-08',start:'13:05'})];
+    localStorage.setItem(STORAGE_KEY,JSON.stringify(data));
+   },locale);
+   await clockPage.reload();
+   await clockPage.locator('#pref-hour-format').selectOption('12');
+   await clockPage.locator('#pref-plannerZone').selectOption('America/New_York');
+   await clockPage.locator('#preferences-form button[type=submit]').click();
+   await clockPage.waitForFunction(()=>{
+    const {settings}=JSON.parse(localStorage.getItem('hades.onebyone.v1'));
+    return settings.hourFormat==='12'&&settings.plannerZone==='America/New_York';
+   });
+   await clockPage.reload();
+   assert.equal(await clockPage.locator('#pref-hour-format').inputValue(),'12');
+   assert.equal(await clockPage.locator('#pref-plannerZone').inputValue(),'America/New_York');
+   await clockPage.goto(base+'#/today');
+   const task=clockPage.locator('#task-list [data-task=saturday] .task-main b');
+   const clock=await task.textContent();
+   assert.match(clock,locale==='fa'?/۱:۰۵/:/1:05/);
+   assert.doesNotMatch(clock,/13:05/);
+   assert.equal(await clockPage.locator('[data-task=sunday]').count(),0);
+   assert.equal(await clockPage.evaluate(()=>JSON.parse(localStorage.getItem('hades.onebyone.v1')).tasks[0].start),'13:05');
+  }finally{await clockPage.close();}
+ }
+
  // The same replan can be applied, started and undone in every workspace.
  for(const locale of ['fa','en','ru']){
   const replan=await browser.newPage({viewport:{width:390,height:844}});
