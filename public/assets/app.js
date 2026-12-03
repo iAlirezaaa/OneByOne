@@ -12,7 +12,7 @@ let pendingCalendar=null,pendingCalendarPreview=null,pendingBackup=null,shownBac
 import {enhanceDateInputs,fromPersian,persianParts} from './jalali.js';
 import {createAccount} from './account.js';
 import {launchConfig} from './launch-config.js';
-import {taskNotifications,reconcileTaskNotifications} from './task-reminders.js';
+import {plannerNotifications,reconcilePlannerNotifications} from './task-reminders.js';
 import {focusPanel,focusForm,setDailyFocus,quickTask,quickTaskForm} from './flow.js';
 import {animatePage,feedback} from './motion.js';
 import {preferences,displayTime,formatter,pick,worldRoutes,languagePicker,preferencesPanel,bulkCaptureForm,parseCapture,orderTasks,worldView,worldShell,worldTaskForm,worldTaskList,worldFocusForm,worldQuickForm,worldDateForm,worldCapacityForm,gregorianMonth,worldSearchDialog,worldSearchResults} from './world.js';
@@ -49,8 +49,11 @@ function refreshTaskReminders(){
  const refresh=async()=>{
   const enabled=remindersEnabled();
   const allowed=enabled&&(await notificationPlugin.checkPermissions()).display==='granted';
-  const upcoming=allowed?taskNotifications(state,T('زمان شروع کار','Task start time','Время начала задачи')):[];
-  await reconcileTaskNotifications(notificationPlugin,upcoming);
+  const upcoming=allowed?plannerNotifications(state,{
+   task:T('زمان شروع کار','Task start time','Время начала задачи'),
+   habit:T('یادآوری عادت','Habit reminder','Напоминание о привычке')
+  }):[];
+  await reconcilePlannerNotifications(notificationPlugin,upcoming);
  };
  reminderQueue=reminderQueue.catch(()=>{}).then(refresh);
  return reminderQueue;
@@ -75,7 +78,7 @@ async function toggleTaskReminders(){
 }
 function reminderSettings(){
  const enabled=remindersEnabled();
- return `<section class="panel"><h2>${T('یادآوری کارها','Task reminders','Напоминания о задачах')}</h2><p>${T('این دستگاه می‌تواند برای کارهای زمان‌دار پیش رو اعلان بدهد. نام کار در اعلان دیده می‌شود.','This device can notify you about upcoming scheduled tasks. Notifications show task titles.','Устройство может напоминать о запланированных задачах. В уведомлениях видны их названия.')}</p>${button(enabled?T('خاموش کردن','Turn off','Выключить'):T('روشن کردن','Turn on','Включить'),'toggle-task-reminders','secondary')}</section>`;
+ return `<section class="panel"><h2>${T('یادآوری کارها و عادت‌ها','Task and habit reminders','Напоминания о задачах и привычках')}</h2><p>${T('این دستگاه برای کارهای زمان‌دار و عادت‌هایی که ساعت یادآوری دارند اعلان می‌دهد. نام کار یا عادت در اعلان دیده می‌شود.','This device can remind you about scheduled tasks and habits with a reminder time. Notifications show task or habit titles.','Устройство напоминает о задачах и привычках с заданным временем. В уведомлениях видны их названия.')}</p>${button(enabled?T('خاموش کردن','Turn off','Выключить'):T('روشن کردن','Turn on','Включить'),'toggle-task-reminders','secondary')}</section>`;
 }
 function persist(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state));storageAvailable=true;if(remindersEnabled())void refreshTaskReminders().catch(()=>{});return true;}catch{storageAvailable=false;toast('حافظهٔ مرورگر پر یا غیرفعال است. از تنظیمات پشتیبان بگیر.');return false;}}
 function toast(message){const el=document.querySelector('#toast');el.textContent=message;el.classList.add('show');clearTimeout(toastTimeout);toastTimeout=setTimeout(()=>el.classList.remove('show'),5200);}
@@ -439,7 +442,7 @@ function editSleep(date){
 }
 function habitEditor(id='',association=''){
  const h=state.habits.find(x=>x.id===id)||{id:'',title:'',cue:'',category:'',target:5,kind:'check',amountGoal:1,unit:'',dates:[],values:{},archived:false};
- showDialog(habitForm({...h,association:h.association||association},{dialogHeader,button,e},state));
+ showDialog(habitForm({...h,association:h.association||association},{dialogHeader,button,e,habitReminderLabel:notificationPlugin?T('ساعت یادآوری روزانه (اختیاری)','Daily reminder time (optional)','Время ежедневного напоминания (необязательно)'):null},state));
 }
 function saveRhythm(key,value){
  const previous=state[key];state[key]=value;
