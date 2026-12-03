@@ -1,4 +1,4 @@
-import { validDate, localDate, shiftDate, weekDates, dailyMetrics, cleanTask, uid } from './core.js';
+import { validDate, localDate, plannerClock, shiftDate, weekDates, dailyMetrics, cleanTask, uid } from './core.js';
 import { linkedHabitCard } from './integration.js';
 
 import {persianParts,persianMonth,persianYearMonths,MONTH_NAMES} from './jalali.js';
@@ -20,7 +20,7 @@ export function occurrenceId(ruleId,date){
  return `r-${ruleId.slice(0,40)}-${(hash>>>0).toString(36)}-${date}`;
 }
 
-export function materializeRoutines(state,today=localDate(),days=7){
+export function materializeRoutines(state,today=plannerClock(state.settings).date,days=7){
  if(!validDate(today))return {tasks:state.tasks,routines:state.routines,count:0,changed:false};
  const until=shiftDate(today,Math.max(1,Math.min(30,Math.floor(days)||7))-1),tasks=state.tasks.slice(),keys=new Set(tasks.filter(t=>t.routineId&&t.routineDate).map(t=>JSON.stringify([t.routineId,t.routineDate])));
  const taskIds=new Set(tasks.map(t=>t.id));
@@ -79,7 +79,7 @@ export function projectPicker(state,current='',ui){
  return `<label for="task-project-id">پروژهٔ مرتبط (اختیاری)</label><select id="task-project-id" name="projectId"><option value="">بدون اتصال به پروژه</option>${projects.map(p=>`<option value="${e(p.id)}" ${p.id===current?'selected':''}>${e(p.title)}${p.status!=='active'?' (غیرفعال)':''}</option>`).join('')}${current&&!projects.some(p=>p.id===current)?`<option value="${e(current)}" selected>پروژهٔ قدیمی</option>`:''}</select>`;
 }
 
-export function goalsView(state,ui,date=localDate()){
+export function goalsView(state,ui,date=plannerClock(state.settings).date){
  const {heading,button,e,fa,dateLabel,icon}=ui;
  const statusLabel={active:'فعال',done:'تمام شده',archived:'آرشیو'};
  const horizonLabel={year:'سالانه',quarter:'سه‌ماهه',month:'ماهانه',long:'بلندمدت'};
@@ -130,7 +130,7 @@ export function calendarView(state,date,ui,mode='month'){
  const days=m.days.map(d=>{
   const ts=byDate.get(d)||[],open=ts.filter(t=>!t.done).length,minutes=ts.reduce((n,t)=>n+t.estimate,0),capacity=Math.floor((state.dailyCapacity[d]??state.settings.capacity)*(1-state.settings.buffer/100));
   total+=ts.length;done+=ts.length-open;planned+=minutes;
-  return `<button class="calendar-day ${d===localDate()?'current':''} ${d===date?'selected-day':''}" data-action="open-day" data-date="${d}" aria-label="${dateLabel(d)}؛ ${fa(open)} کار باز"><strong>${fa(persianParts(d).day)}</strong>${ts.length?`<span>${fa(open)} باز / ${fa(ts.length)}</span><small class="${minutes>capacity?'warning-text':''}">${fa(minutes)} از ${fa(capacity)} دقیقه</small>`:'<span class="small-caption">—</span>'}</button>`;
+  return `<button class="calendar-day ${d===plannerClock(state.settings).date?'current':''} ${d===date?'selected-day':''}" data-action="open-day" data-date="${d}" aria-label="${dateLabel(d)}؛ ${fa(open)} کار باز"><strong>${fa(persianParts(d).day)}</strong>${ts.length?`<span>${fa(open)} باز / ${fa(ts.length)}</span><small class="${minutes>capacity?'warning-text':''}">${fa(minutes)} از ${fa(capacity)} دقیقه</small>`:'<span class="small-caption">—</span>'}</button>`;
  }).join('');
  return `${heading('تقویم شمسی','ماه من',MONTH_NAMES[m.month-1]+' '+fa(m.year),button('ماه قبل','month-prev','secondary small')+button('ماه بعد','month-next','secondary small')+button('امروز','go-today','quiet small'))}${modeBar}<p class="small-caption calendar-month-summary">${fa(done)} از ${fa(total)} کار تکمیل شده · ${fa(Math.round(planned/60*10)/10)} ساعت برنامهٔ ماه</p><section class="panel calendar-panel"><div class="calendar-grid">${Array.from({length:7},(_,i)=>`<span class="calendar-weekday">${names[(state.settings.weekStart+i)%7]}</span>`).join('')}${Array.from({length:m.offset},()=>'<span aria-hidden="true" class="calendar-blank"></span>').join('')}${days}</div></section><p class="small-caption">روی هر روز بزن تا جزئیات و کارهای آن را ببینی.</p>`;
 }
@@ -158,7 +158,7 @@ export function reportView(state,date,range,ui){
 }
 
 export function calculatorView(state,options,ui){
- const {heading,fa,durationLabel,button}=ui,c=weekDates(localDate(),state.settings.weekStart).reduce((n,d)=>n+dailyMetrics(state,d).capacity,0),r=timeCost(options.minutes,options.days,c);
+ const {heading,fa,durationLabel,button}=ui,c=weekDates(plannerClock(state.settings).date,state.settings.weekStart).reduce((n,d)=>n+dailyMetrics(state,d).capacity,0),r=timeCost(options.minutes,options.days,c);
  return `${heading('پیش از تعهد','هزینهٔ زمانی یک تصمیم','برای مقایسهٔ تصمیم‌ها؛ این محاسبه پیش‌بینی قطعی نیست.')}<section class="panel cost-panel"><div class="compass-body"><form id="cost-form"><div class="form-grid"><div><label for="cost-minutes">دقیقه در هر روز</label><input id="cost-minutes" name="minutes" type="number" min="0" max="1440" value="${options.minutes}" required></div><div><label for="cost-days">چند روز در هفته؟</label><input id="cost-days" name="days" type="number" min="1" max="7" value="${options.days}" required></div></div><button class="button primary small" type="submit">محاسبه</button></form><div class="cost-values">${[['هفته',r.weekly],['ماه (میانگین)',r.monthly],['سال',r.yearly]].map(([l,v])=>`<div><span>${l}</span><strong>${durationLabel(v)}</strong></div>`).join('')}</div><p>${r.share===null?'ظرفیت این هفته صفر است؛ نسبت قابل محاسبه نیست.':'معادل '+fa(Math.round(r.share))+'٪ ظرفیت برنامهٔ هفتهٔ فعلی.'}</p><p class="small-caption">با فرض ۵۲ هفته در سال و ثبات الگو. هیچ کاری به برنامه اضافه نمی‌شود.</p></div></section>`;
 }
 

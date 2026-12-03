@@ -1,4 +1,4 @@
-import { localDate, weekDates, dailyMetrics, timeToMinutes, minutesToTime, PRIORITIES } from './core.js';
+import { plannerClock, weekDates, dailyMetrics, timeToMinutes, minutesToTime, PRIORITIES } from './core.js';
 
 function median(values){const v=values.slice().sort((a,b)=>a-b);const i=Math.floor(v.length/2);return v.length%2?v[i]:(v[i-1]+v[i])/2;}
 
@@ -25,7 +25,7 @@ export function calibration(state,task,stats=calibrationStats(state)){
 }
 
 export function weekDraft(state,date,options={},now=new Date()){
-  const today=localDate(now), earliest=Math.ceil((now.getHours()*60+now.getMinutes()+(now.getSeconds()||now.getMilliseconds()?1:0))/5)*5;
+  const {date:today,minute}=plannerClock(state.settings,now), earliest=Math.ceil(minute/5)*5;
   const gap=[0,5,10,15].includes(options.gap)?options.gap:5;
   const days=weekDates(date,state.settings.weekStart).filter(d=>d>=today).map(d=>{
     const metrics=dailyMetrics(state,d);

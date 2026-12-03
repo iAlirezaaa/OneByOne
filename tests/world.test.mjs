@@ -25,3 +25,12 @@ test('language picker and translated task form escape user content',()=>{
  const s=defaults();s.settings.locale='en';const t=cleanTask({id:'a',title:'<script>alert(1)</script>'});
  assert.match(languagePicker('ru'),/value="ru" selected/);const html=worldTaskForm(s,t,'a',{dialogHeader:x=>'<h2>'+x+'</h2>',button:()=>''});assert.ok(html.includes('Edit task'));assert.ok(html.includes('&lt;script&gt;'));assert.ok(!html.includes('<script>'));
 });
+
+test('planner clock follows the selected zone across midnight and DST',async()=>{
+ const {plannerClock}=await import('../public/assets/core.js');
+ const settings=preferences({plannerZone:'America/New_York'});
+ assert.equal(normalizeState({settings}).settings.plannerZone,settings.plannerZone);
+ assert.deepEqual(plannerClock(settings,new Date('2026-03-08T02:00:00Z')),{date:'2026-03-07',minute:1260});
+ assert.deepEqual(plannerClock(settings,new Date('2026-03-08T06:59:00Z')),{date:'2026-03-08',minute:119});
+ assert.deepEqual(plannerClock(settings,new Date('2026-03-08T07:00:00Z')),{date:'2026-03-08',minute:180});
+});

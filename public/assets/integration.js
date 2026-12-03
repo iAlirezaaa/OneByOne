@@ -1,4 +1,4 @@
-import { normalizeDigits, localDate, weekDates } from './core.js';
+import { normalizeDigits, plannerClock, weekDates } from './core.js';
 const TOOL_INDEX=[['today','روز من','امروز برنامه روزانه'],['week','هفتهٔ من','برنامه هفتگی'],['inbox','صندوق کارها','کارهای بی تاریخ عقب افتاده'],['focus','اتاق تمرکز','تایمر پومودورو'],['habits','عادت‌ها','پیگیری عادت'],['mood','حال‌وهوای من','مود احساس'],['goals','اهداف و پروژه‌ها','موایرا مسیر زندگی'],['routines','کارهای تکراری','تکرار'],['calendar','تقویم ماهانه','شمسی'],['report','گزارش زمان','خواب و استراحت انرژی کرونوس'],['cost','شبیه‌ساز تعهد','هزینه زمان'],['studio','استودیوی هفته','زمان بندی خودکار'],['review','مرور هفته','جمع بندی'],['library','جعبه‌ابزار','اکسل PDF ابسیدیان چاپ'],['matrix','اولویت‌ها','ماتریس اهمیت فوریت'],['settings','تنظیمات','پشتیبان داده حریم خصوصی'],['methods','پشتوانهٔ روش‌ها','پژوهش روش علمی']];
 
 export function normalizeSearch(value){
@@ -46,7 +46,7 @@ export function globalSearch(state,query,limit=30){
  return {items:results.slice(0,limit),total:results.length};
 }
 
-export function integratedWeek(state,date,today=localDate()){
+export function integratedWeek(state,date,today=plannerClock(state.settings).date){
  const dates=weekDates(date,state.settings.weekStart),ds=new Set(dates),past=new Set(dates.filter(d=>d<=today));
  const tasks=state.tasks.filter(t=>ds.has(t.date)),active=state.habits.filter(h=>!h.archived);
  const habitRows=active.map(h=>({habit:h,count:h.dates.filter(d=>past.has(d)).length,target:h.target}));
@@ -68,7 +68,7 @@ export function associationPicker(state,h,ui){
 }
 
 export function linkedHabitCard(state,kind,id,date,ui){
- const {e,fa,button,icon}=ui,hs=relatedHabits(state,kind,id),ds=new Set(weekDates(date,state.settings.weekStart).filter(d=>d<=localDate()));
+ const {e,fa,button,icon}=ui,hs=relatedHabits(state,kind,id),ds=new Set(weekDates(date,state.settings.weekStart).filter(d=>d<=plannerClock(state.settings).date));
  const item=kind==='goal'?state.goals.find(g=>g.id===id):state.projects.find(p=>p.id===id);
  const assoc=(kind==='goal'?'g:':'p:')+id;
  return `<div class="linked-habits"><div class="linked-heading"><strong>عادت‌های مرتبط · هفتهٔ انتخاب‌شده</strong>${item?.status==='active'?button(icon('plus')+'عادت','linked-habit-new','quiet small',`data-association="${e(assoc)}"`):''}</div>${hs.length?hs.slice(0,5).map(h=>`<button class="linked-habit-row" data-action="edit-habit" data-id="${e(h.id)}"><span>${e(h.title)}</span><small>${fa(h.dates.filter(d=>ds.has(d)).length)} / ${fa(h.target)} روز این هفته</small></button>`).join(''):'<p class="small-caption">هنوز عادتی متصل نشده است.</p>'}${hs.length>5?`${button('دیدن همهٔ '+fa(hs.length)+' عادت مرتبط','linked-habit-filter','secondary small',`data-association="${e(assoc)}"`)}`:''}</div>`;
