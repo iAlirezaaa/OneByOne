@@ -228,3 +228,10 @@ test('focus finishing after a late resume is recorded on the planned end date',(
  assert.equal(state.sessions[0].at,'2026-03-08T04:55:00.000Z');
  assert.equal(state.sessions[0].minutes,25);
 });
+
+test('ICS export preserves floating task times across a device DST transition',()=>{
+ const task=makeTask('dst',{date:'2026-03-08',start:'02:30',estimate:60});
+ const ics=exportICS([task]);
+ assert.match(ics,/^DTSTART:20260308T023000\r?$/m);
+ assert.match(ics,/^DTEND:20260308T033000\r?$/m);
+});
