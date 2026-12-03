@@ -74,3 +74,16 @@ jobs:
         id: deployment
         if: steps.pages.outputs.ready == 'true'
         uses: actions/deploy-pages@v4
+      - name: Verify the published version
+        if: steps.pages.outputs.ready == 'true'
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          for attempt in {1..12}; do
+            if curl --fail --silent --show-error --location "${PAGE_URL%/}/source-provenance.json?revision=${GITHUB_SHA}" -o /tmp/onebyone-release.json &&
+              jq --exit-status --arg sha "$GITHUB_SHA" '.commit == $sha and (.version | type == "string" and length > 0)' /tmp/onebyone-release.json; then
+              exit 0
+            fi
+            sleep 5
+          done
+          exit 1
