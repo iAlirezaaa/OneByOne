@@ -148,7 +148,8 @@ export function timerRemaining(timer, now=Date.now()) { return timer ? Math.max(
 export function finishTimer(state, now=Date.now()) {
   const t=state.timer;if(!t)return state;
   const left=timerRemaining(t,now);const minutes=Math.max(0,Math.round((t.total-left)/60));
-  if(t.mode==='focus'&&minutes>0&&!state.sessions.some(s=>s.id===t.id)) {state.sessions.push({id:t.id,taskId:t.taskId,date:plannerClock(state.settings,new Date(now)).date,minutes,at:new Date(now).toISOString()});const task=state.tasks.find(x=>x.id===t.taskId);if(task)task.actual+=minutes;}
+  const finishedAt=new Date(t.deadline===null?now:Math.min(now,t.deadline));
+  if(t.mode==='focus'&&minutes>0&&!state.sessions.some(s=>s.id===t.id)) {state.sessions.push({id:t.id,taskId:t.taskId,date:plannerClock(state.settings,finishedAt).date,minutes,at:finishedAt.toISOString()});const task=state.tasks.find(x=>x.id===t.taskId);if(task)task.actual+=minutes;}
   state.timer=null;return state;
 }
 export function exportMarkdown(state,date,week=false) {
