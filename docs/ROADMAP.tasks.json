@@ -275,8 +275,13 @@
       ],
       "title": "تقویم بین‌المللی مستقل از زبان",
       "acceptance": "انتخاب شمسی/میلادی، آغاز هفته، ساعت ۱۲/۲۴، IANA timezone و DST، تست پایان ماه/کبیسه؛ تاریخ داخلی پایدار.",
-      "status": "todo",
-      "evidence": []
+      "status": "in_progress",
+      "evidence": [
+        "Persian/Gregorian selection independent of language: https://github.com/iAlirezaaa/OneByOne/pull/18",
+        "Clock format and IANA planner zone with persistence and browser coverage in FA, EN and RU: https://github.com/iAlirezaaa/OneByOne/pull/25",
+        "Calendar month, leap-year, DST and floating ICS export checks run in Tehran, New York and Auckland: https://github.com/iAlirezaaa/OneByOne/pull/26",
+        "R0-05 native-route coverage remains open."
+      ]
     },
     {
       "id": "R1-08",
@@ -289,8 +294,11 @@
       ],
       "title": "یادآوری native و زمان‌بندی",
       "acceptance": "اجازهٔ اعلان در زمان نیاز، یادآوری کار/عادت، تغییر/لغو بدون اعلان تکراری، تست خاموش/راه‌اندازی مجدد و timezone؛ بدون ادعای زمان‌بندی دقیق تضمینی.",
-      "status": "todo",
-      "evidence": []
+      "status": "in_progress",
+      "evidence": [
+        "Android API 35 emulator scheduled and cancelled native task reminders, then delivered an active reminder after reboot without reopening OneByOne: https://github.com/iAlirezaaa/OneByOne/actions/runs/47228193052",
+        "Habit opt-in and archive cancellation exercised via a simulated native bridge; physical-device delivery remains unverified: https://github.com/iAlirezaaa/OneByOne/pull/23"
+      ]
     },
     {
       "id": "R1-09",
@@ -303,8 +311,11 @@
       ],
       "title": "چرخهٔ حیات تایمر موبایل",
       "acceptance": "پس‌زمینه، قفل صفحه، resume، تغییر ساعت، وقفه و پایان دقیق یک‌بار؛ تست واقعی هر دو سیستم، بدون زمان دوباره‌شمرده.",
-      "status": "todo",
-      "evidence": []
+      "status": "in_progress",
+      "evidence": [
+        "Browser and unit checks cover delayed completion across midnight, one recorded session across two tabs and preservation of a concurrent task edit: https://github.com/iAlirezaaa/OneByOne/pull/27",
+        "Native background, lock and system clock change require separate verification."
+      ]
     },
     {
       "id": "R1-10",
