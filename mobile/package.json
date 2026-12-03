@@ -5,9 +5,9 @@
   "type": "module",
   "scripts": {
     "prepare:web": "node prepare.mjs",
-    "android:add": "npm run prepare:web && cap add android",
-    "ios:add": "npm run prepare:web && cap add ios",
-    "sync": "npm run prepare:web && cap sync",
+    "android:add": "npm run prepare:web && cap add android && node apply-version.mjs android",
+    "ios:add": "npm run prepare:web && cap add ios && node apply-version.mjs ios",
+    "sync": "npm run prepare:web && cap sync && node apply-version.mjs",
     "android:open": "cap open android",
     "ios:open": "cap open ios"
   },

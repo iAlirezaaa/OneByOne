@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
     paths:
+      - 'package.json'
       - 'mobile/**'
       - 'public/**'
       - '.github/workflows/mobile.yml'
@@ -23,7 +24,7 @@ jobs:
           java-version: 21
       - name: Install pinned Capacitor
         working-directory: mobile
-        run: npm install --ignore-scripts
+        run: npm ci --ignore-scripts
       - name: Generate Android project
         working-directory: mobile
         run: npm run android:add
@@ -33,9 +34,26 @@ jobs:
       - name: Compile debug APK
         working-directory: mobile/android
         run: ./gradlew assembleDebug
+      - name: Verify the packaged version and write the APK checksum
+        shell: bash
+        run: |
+          set -euo pipefail
+          apk=mobile/android/app/build/outputs/apk/debug/app-debug.apk
+          analyzer="$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer"
+          expected_version=$(node -p "require('./package.json').version")
+          expected_build=$(node -p "require('./package.json').buildNumber")
+          actual_version=$("$analyzer" manifest version-name "$apk")
+          actual_build=$("$analyzer" manifest version-code "$apk")
+          echo "Packaged Android version $actual_version, build $actual_build"
+          test "$actual_version" = "$expected_version"
+          test "$actual_build" = "$expected_build"
+          cd "$(dirname "$apk")"
+          sha256sum app-debug.apk > SHA256SUMS
       - name: Upload unsigned-for-release debug APK
         uses: actions/upload-artifact@v4
         with:
           name: OneByOne-android-debug
-          path: mobile/android/app/build/outputs/apk/debug/*.apk
+          path: |
+            mobile/android/app/build/outputs/apk/debug/*.apk
+            mobile/android/app/build/outputs/apk/debug/SHA256SUMS
           if-no-files-found: error
