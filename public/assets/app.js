@@ -12,6 +12,7 @@ let pendingCalendar=null,pendingCalendarPreview=null,pendingBackup=null,shownBac
 import {enhanceDateInputs,fromPersian,persianParts} from './jalali.js';
 import {createAccount} from './account.js';
 import {launchConfig} from './launch-config.js';
+import {taskNotifications,reconcileTaskNotifications} from './task-reminders.js';
 import {focusPanel,focusForm,setDailyFocus,quickTask,quickTaskForm} from './flow.js';
 import {animatePage,feedback} from './motion.js';
 import {preferences,displayTime,formatter,pick,worldRoutes,languagePicker,preferencesPanel,bulkCaptureForm,parseCapture,orderTasks,worldView,worldShell,worldTaskForm,worldTaskList,worldFocusForm,worldQuickForm,worldDateForm,worldCapacityForm,gregorianMonth,worldSearchDialog,worldSearchResults} from './world.js';
@@ -36,7 +37,47 @@ const button=(label,action,cls='secondary',extra='')=>`<button type="button" cla
 const link=(label,route,cls='secondary')=>`<a class="button ${cls}" href="#/${route}">${label}</a>`;
 const routes={today:'روز من',week:'هفتهٔ من',studio:'استودیوی هفته',inbox:'صندوق کارها',focus:'اتاق تمرکز',matrix:'اولویت‌ها',habits:'عادت‌ها',mood:'حال‌وهوای من',review:'مرور هفته',goals:'اهداف و پروژه‌ها',routines:'کارهای تکراری',calendar:'تقویم شمسی',report:'گزارش زمان',cost:'شبیه‌ساز تعهد',tools:'ابزارهای بیشتر',methods:'پشتوانهٔ روش‌ها',library:'جعبه‌ابزار',settings:'تنظیمات'};
 const route=()=>location.hash.replace(/^#\/?/,'').split('?')[0]||'home';
-function persist(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state));storageAvailable=true;return true;}catch{storageAvailable=false;toast('حافظهٔ مرورگر پر یا غیرفعال است. از تنظیمات پشتیبان بگیر.');return false;}}
+const remindersKey='onebyone.task-reminders.enabled';
+const notificationPlugin=launchConfig.native?globalThis.Capacitor?.Plugins?.LocalNotifications:null;
+let reminderQueue=Promise.resolve();
+let togglingReminders=false;
+function remindersEnabled(){
+ try{return localStorage.getItem(remindersKey)==='true';}catch{return false;}
+}
+function refreshTaskReminders(){
+ if(!notificationPlugin)return Promise.resolve();
+ const refresh=async()=>{
+  const enabled=remindersEnabled();
+  const allowed=enabled&&(await notificationPlugin.checkPermissions()).display==='granted';
+  const upcoming=allowed?taskNotifications(state,T('زمان شروع کار','Task start time','Время начала задачи')):[];
+  await reconcileTaskNotifications(notificationPlugin,upcoming);
+ };
+ reminderQueue=reminderQueue.catch(()=>{}).then(refresh);
+ return reminderQueue;
+}
+async function toggleTaskReminders(){
+ if(!notificationPlugin||togglingReminders)return;
+ togglingReminders=true;
+ try{
+  const enabling=!remindersEnabled();
+  if(enabling&&(await notificationPlugin.requestPermissions()).display!=='granted'){
+   toast(T('اجازهٔ اعلان داده نشده. می‌توانی آن را در تنظیمات دستگاه فعال کنی.','Notifications are blocked. You can enable them in device settings.','Разрешите уведомления в настройках устройства.'));
+   return;
+  }
+  localStorage.setItem(remindersKey,String(enabling));
+  await refreshTaskReminders();
+ }catch{
+  toast(T('به‌روزرسانی یادآوری‌ها ممکن نشد.','Could not update reminders.','Не удалось обновить напоминания.'));
+ }finally{
+  togglingReminders=false;
+  if(route()==='settings')render();
+ }
+}
+function reminderSettings(){
+ const enabled=remindersEnabled();
+ return `<section class="panel"><h2>${T('یادآوری کارها','Task reminders','Напоминания о задачах')}</h2><p>${T('این دستگاه می‌تواند برای کارهای زمان‌دار پیش رو اعلان بدهد. نام کار در اعلان دیده می‌شود.','This device can notify you about upcoming scheduled tasks. Notifications show task titles.','Устройство может напоминать о запланированных задачах. В уведомлениях видны их названия.')}</p>${button(enabled?T('خاموش کردن','Turn off','Выключить'):T('روشن کردن','Turn on','Включить'),'toggle-task-reminders','secondary')}</section>`;
+}
+function persist(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state));storageAvailable=true;if(remindersEnabled())void refreshTaskReminders().catch(()=>{});return true;}catch{storageAvailable=false;toast('حافظهٔ مرورگر پر یا غیرفعال است. از تنظیمات پشتیبان بگیر.');return false;}}
 function toast(message){const el=document.querySelector('#toast');el.textContent=message;el.classList.add('show');clearTimeout(toastTimeout);toastTimeout=setTimeout(()=>el.classList.remove('show'),5200);}
 function navigate(value){location.hash=`/${value}`;}
 const T=(fa,en,ru)=>pick(state.settings.locale||'fa',fa,en,ru);
@@ -107,7 +148,7 @@ function calendarPreference(){
  ['gregory',T('میلادی','Gregorian','Григорианский')]
  ].map(([value,label])=>`<option value="${value}" ${value===selected?'selected':''}>${label}</option>`).join('')}</select></label>`;
 }
-function render(){theme();let r=route();if(r!=='home'&&!routes[r]){navigate('today');return;}const views={today,week,studio:()=>{shownDraft=weekDraft(state,selectedDate,draftOptions);return plannerView(state,selectedDate,draftOptions,shownDraft,lastAppliedDraft,{heading,dateControls,button,icon,e,fa,durationLabel,dateLabel});},inbox,focus,matrix,habits,mood,review,goals:()=>goalsView(state,compassUI(),selectedDate),routines:()=>routinesView(state,compassUI()),calendar:()=>calendarPreference()+(preferences(state.settings).calendarView==='gregory'?worldView(state,selectedDate,'calendar',worldUI(),{}):calendarView(state,selectedDate,compassUI(),calendarMode)),report:()=>reportView(state,selectedDate,reportRange,compassUI()),cost:()=>calculatorView(state,costOptions,compassUI()),tools:()=>toolsHub(compassUI()),methods:methodsView,library,settings};if(isWorld()){const translated=worldRoutes.includes(r);const view=translated?(r==='calendar'?calendarPreference():'')+worldView(state,selectedDate,r,worldUI(),{guideOptions,taskFilter,search}):views[r]();app.innerHTML=r==='home'?view:worldShell(state,r,(r==='week'?button(T('کارت هفتگی من','My weekly card','Моя карточка недели'),'week-card','secondary'):'')+view+(r==='today' && selectedDate===plannerDate()?button(T('برنامه‌م به‌هم ریخت','Replan my day','Перепланировать день'),'rescue','secondary')+rescueActions():''),worldUI(),translated);}else app.innerHTML=r==='home'?home():shell(views[r]());animatePage(app,r,selectedDate,state.settings.motion!=='off');document.title=isWorld()?formatter(state.settings.locale).route(r)+' | OneByOne':r==='home'?'OneByOne | زمانت را پس بگیر، یکی‌یکی.':`${routes[r]} | OneByOne از هادس`;document.body.classList.remove('menu-open');updateTimerUI();}
+function render(){theme();let r=route();if(r!=='home'&&!routes[r]){navigate('today');return;}const views={today,week,studio:()=>{shownDraft=weekDraft(state,selectedDate,draftOptions);return plannerView(state,selectedDate,draftOptions,shownDraft,lastAppliedDraft,{heading,dateControls,button,icon,e,fa,durationLabel,dateLabel});},inbox,focus,matrix,habits,mood,review,goals:()=>goalsView(state,compassUI(),selectedDate),routines:()=>routinesView(state,compassUI()),calendar:()=>calendarPreference()+(preferences(state.settings).calendarView==='gregory'?worldView(state,selectedDate,'calendar',worldUI(),{}):calendarView(state,selectedDate,compassUI(),calendarMode)),report:()=>reportView(state,selectedDate,reportRange,compassUI()),cost:()=>calculatorView(state,costOptions,compassUI()),tools:()=>toolsHub(compassUI()),methods:methodsView,library,settings};if(isWorld()){const translated=worldRoutes.includes(r);const view=translated?(r==='calendar'?calendarPreference():'')+worldView(state,selectedDate,r,worldUI(),{guideOptions,taskFilter,search}):views[r]();app.innerHTML=r==='home'?view:worldShell(state,r,(r==='week'?button(T('کارت هفتگی من','My weekly card','Моя карточка недели'),'week-card','secondary'):'')+view+(r==='today' && selectedDate===plannerDate()?button(T('برنامه‌م به‌هم ریخت','Replan my day','Перепланировать день'),'rescue','secondary')+rescueActions():''),worldUI(),translated);}else app.innerHTML=r==='home'?home():shell(views[r]());if(r==='settings'&&notificationPlugin)app.querySelector('#preferences-form')?.closest('.panel')?.insertAdjacentHTML('afterend',reminderSettings());animatePage(app,r,selectedDate,state.settings.motion!=='off');document.title=isWorld()?formatter(state.settings.locale).route(r)+' | OneByOne':r==='home'?'OneByOne | زمانت را پس بگیر، یکی‌یکی.':`${routes[r]} | OneByOne از هادس`;document.body.classList.remove('menu-open');updateTimerUI();}
 
 let rescue;
 function rescueActions(){
@@ -546,6 +587,7 @@ document.addEventListener('click',event=>{if(document.body.classList.contains('m
   case 'backup':download(JSON.stringify({...state,exportedAt:new Date().toISOString()},null,2),`OneByOne-Backup-${plannerDate()}.json`,'application/json');break;
   case 'import':document.querySelector('#import-file').click();break;
   case 'backup-encrypted':openProtectedBackup();break;
+  case 'toggle-task-reminders':void toggleTaskReminders();break;
   case 'calendar-import':document.querySelector('#calendar-file').click();break;
   case 'calendar-back':if(pendingCalendar)showCalendarRange(pendingCalendar.parsed,pendingCalendar.filename);break;
   case 'print':printPlan();break;
@@ -646,3 +688,10 @@ document.addEventListener('change',event=>{
  persist();render();
  document.querySelector('#calendar-system')?.focus();
 });
+
+if(notificationPlugin){
+ void refreshTaskReminders().catch(()=>{});
+ document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState==='visible')void refreshTaskReminders().catch(()=>{});
+ });
+}
