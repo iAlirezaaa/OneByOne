@@ -630,7 +630,36 @@ function printPlan(){const weekly=route()==='week'||route()==='review';const dat
 window.addEventListener('hashchange',()=>{search='';taskFilter='all';render();window.scrollTo({top:0,behavior:'instant'});});
 window.addEventListener('storage',event=>{if(event.key===STORAGE_KEY||event.key===null){try{const saved=localStorage.getItem(STORAGE_KEY);state=saved?normalizeState(JSON.parse(saved),true):defaults();if(!editor.open&&!['INPUT','TEXTAREA'].includes(document.activeElement?.tagName))render();else updateTimerUI();}catch{}}});
 window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();deferredInstall=event;if(route()==='settings')render();});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){const changed=refreshRoutines();if(changed&&!editor.open&&!['INPUT','TEXTAREA'].includes(document.activeElement?.tagName))render();else updateTimerUI();}});
+function refreshAfterResume(){
+ const changed=refreshRoutines();
+ if(changed&&!editor.open&&!['INPUT','TEXTAREA'].includes(document.activeElement?.tagName))render();
+ else updateTimerUI();
+}
+document.addEventListener('visibilitychange',()=>{
+ if(!document.hidden)refreshAfterResume();
+});
+const nativeBridge=launchConfig.native?globalThis.Capacitor:null;
+const nativeApp=nativeBridge?.Plugins?.App;
+if(nativeApp){
+ void nativeApp.addListener('resume',refreshAfterResume).catch(()=>{});
+ if(nativeBridge.getPlatform()==='android'){
+  void nativeApp.addListener('backButton',({canGoBack})=>{
+   if(editor.open){
+    const nestedDialog=[...editor.querySelectorAll('dialog[open]')].at(-1);
+    (nestedDialog||editor).close();
+   }else if(document.body.classList.contains('menu-open')){
+    document.body.classList.remove('menu-open');
+    const trigger=document.querySelector('.mobile-menu');
+    trigger?.setAttribute('aria-expanded','false');
+    trigger?.focus();
+   }else if(canGoBack){
+    history.back();
+   }else{
+    void nativeApp.minimizeApp().catch(()=>{});
+   }
+  }).catch(()=>{});
+ }
+}
 document.addEventListener('keydown',event=>{if(((event.metaKey||event.ctrlKey)&&event.shiftKey&&event.key.toLowerCase()==='k')||(event.key==='/'&&!event.metaKey&&!event.ctrlKey&&!event.altKey&&!event.target.closest('input,textarea,select,[contenteditable]'))){event.preventDefault();openUnifiedSearch();return;}if((event.metaKey||event.ctrlKey)&&event.key==='k'){event.preventDefault();if(!editor.open)taskEditor('','');}if(event.key==='Escape')document.body.classList.remove('menu-open');});
 editor.addEventListener('close',()=>{if(!editor.open){editor.querySelectorAll('input[type=password]').forEach(input=>input.value='');pendingBackup=null;pendingCalendar=null;pendingCalendarPreview=null;shownBackupSummary='';}});
 editor.addEventListener('click',event=>{if(event.target===editor){const r=editor.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)editor.close();}});
