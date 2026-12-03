@@ -54,12 +54,24 @@ try{
  });
  await until('native notification bridge',()=>evaluate('Boolean(window.Capacitor?.Plugins?.LocalNotifications)'));
  await until('native app bridge',()=>evaluate('Boolean(window.Capacitor?.Plugins?.App)'));
+ adb('shell','input','keyevent','KEYCODE_WAKEUP');
+ adb('shell','wm','dismiss-keyguard');
+ await until('OneByOne foreground window',()=>adb('shell','dumpsys','window','windows')
+  .split(/\r?\n/).some(line=>line.includes('mCurrentFocus')&&line.includes(app)));
+ await evaluate("window.nativeBackEvents=0; document.addEventListener('backbutton',()=>window.nativeBackEvents++)");
  await evaluate("location.hash='/today'");
  await until('mobile drawer control',()=>evaluate("Boolean(document.querySelector('.mobile-menu'))"));
  await evaluate("document.querySelector('.mobile-menu').click()");
  assert.equal(await evaluate("document.querySelector('.mobile-menu').getAttribute('aria-expanded')"),'true');
  adb('shell','input','keyevent','KEYCODE_BACK');
- await until('Android Back closed the drawer',()=>evaluate("document.querySelector('.mobile-menu')?.getAttribute('aria-expanded')==='false'"));
+ try{
+  await until('Android Back closed the drawer',()=>evaluate("document.querySelector('.mobile-menu')?.getAttribute('aria-expanded')==='false'"));
+ }catch(error){
+  console.error('Back WebView state:',await evaluate("({route:location.hash,events:window.nativeBackEvents,platform:window.Capacitor.getPlatform(),menu:document.querySelector('.mobile-menu')?.getAttribute('aria-expanded')})"));
+  console.error(adb('shell','dumpsys','window','windows').split(/\r?\n/).filter(line=>/mCurrentFocus|mFocusedApp/.test(line)).join('\n'));
+  console.error(adb('logcat','-d','-t','250','Capacitor:V','Capacitor/Console:V','Capacitor/AppPlugin:V','*:S').slice(-12000));
+  throw error;
+ }
  assert.equal(await evaluate('location.hash'),'#/today');
 
  await evaluate(`(()=>{
