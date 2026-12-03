@@ -125,8 +125,10 @@
       "dependsOn": [],
       "title": "تعریف شاخص‌ها و رویدادهای حداقلی",
       "acceptance": "تعریف دقیق activation، W1/W4، crash-free، sync failures و paid conversion؛ فقط دادهٔ غیرمحتوایی با رضایت؛ بدون متن کار/مود/خواب.",
-      "status": "todo",
-      "evidence": []
+      "status": "done",
+      "evidence": [
+        "docs/METRICS.fa.md defines consent scope, eligible cohorts, denominators, event allowlist, retry deduplication, refunds and exact observation windows. Definition milestone only; telemetry collection is not enabled."
+      ]
     },
     {
       "id": "R0-07",
