@@ -53,6 +53,30 @@ try{
   socket.addEventListener('error',reject,{once:true});
  });
  await until('native notification bridge',()=>evaluate('Boolean(window.Capacitor?.Plugins?.LocalNotifications)'));
+ await until('native app bridge',()=>evaluate('Boolean(window.Capacitor?.Plugins?.App)'));
+ await evaluate("location.hash='/today'");
+ await until('mobile drawer control',()=>evaluate("Boolean(document.querySelector('.mobile-menu'))"));
+ await evaluate("document.querySelector('.mobile-menu').click()");
+ assert.equal(await evaluate("document.querySelector('.mobile-menu').getAttribute('aria-expanded')"),'true');
+ adb('shell','input','keyevent','KEYCODE_BACK');
+ await until('Android Back closed the drawer',()=>evaluate("document.querySelector('.mobile-menu')?.getAttribute('aria-expanded')==='false'"));
+ assert.equal(await evaluate('location.hash'),'#/today');
+
+ await evaluate(`(()=>{
+  document.dispatchEvent(new KeyboardEvent('keydown',{key:'k',ctrlKey:true,bubbles:true}));
+  document.activeElement?.blur();
+ })()`);
+ await until('task editor',()=>evaluate("Boolean(document.querySelector('#editor[open]'))"));
+ adb('shell','input','keyevent','KEYCODE_BACK');
+ await until('Android Back closed the editor',()=>evaluate("!document.querySelector('#editor[open]')"));
+ assert.equal(await evaluate('location.hash'),'#/today');
+
+ await evaluate("location.hash='/week'");
+ await until('weekly view',()=>evaluate("location.hash==='#/week'&&Boolean(document.querySelector('.week-board'))"));
+ adb('shell','input','keyevent','KEYCODE_BACK');
+ await until('Android Back followed WebView history',()=>evaluate("location.hash==='#/today'"));
+ console.log('Android Back closed the drawer and editor before following navigation history.');
+
  const focusDeadline=await evaluate(`(async()=>{
   const {defaults,cleanTask,STORAGE_KEY}=await import('/assets/core.js');
   const state=defaults();
