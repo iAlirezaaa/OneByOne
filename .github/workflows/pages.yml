@@ -31,7 +31,7 @@ jobs:
           set -euo pipefail
           for zone in Asia/Tehran America/New_York Pacific/Auckland; do
             echo "Testing with TZ=$zone"
-            TZ="$zone" node --test tests/jalali.test.mjs tests/transfer.test.mjs tests/world.test.mjs
+            TZ="$zone" node --test tests/core.test.mjs tests/jalali.test.mjs tests/transfer.test.mjs tests/world.test.mjs
           done
       - name: Check research, links and downloadable assets
         run: npm run check
