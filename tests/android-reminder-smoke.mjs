@@ -53,6 +53,38 @@ try{
   socket.addEventListener('error',reject,{once:true});
  });
  await until('native notification bridge',()=>evaluate('Boolean(window.Capacitor?.Plugins?.LocalNotifications)'));
+ const focusDeadline=await evaluate(`(async()=>{
+  const {defaults,cleanTask,STORAGE_KEY}=await import('/assets/core.js');
+  const state=defaults();
+  state.settings.locale='en';
+  state.tasks=[cleanTask({id:'focus-task',title:'Background focus smoke'})];
+  const deadline=Date.now()+20000;
+  state.timer={id:'native-focus',mode:'focus',total:120,remaining:120,deadline,taskId:'focus-task'};
+  localStorage.setItem(STORAGE_KEY,JSON.stringify(state));
+  setTimeout(()=>location.replace('/?focus-smoke=1#/focus'),25);
+  return deadline;
+ })()`);
+ await until('running focus screen',()=>evaluate("location.search==='?focus-smoke=1'&&document.querySelector('#timer-state')?.textContent==='Focusing.'"));
+ adb('shell','input','keyevent','KEYCODE_HOME');
+ adb('shell','input','keyevent','KEYCODE_SLEEP');
+ await delay(Math.max(0,focusDeadline-Date.now())+2000);
+ adb('shell','input','keyevent','KEYCODE_WAKEUP');
+ adb('shell','wm','dismiss-keyguard');
+ adb('shell','am','start','-n',app+'/.MainActivity');
+ const readFocus=()=>evaluate("JSON.parse(localStorage.getItem('hades.onebyone.v1'))");
+ const completed=await until('completed focus session after resume',async()=>{
+  const state=await readFocus();
+  return state.timer===null&&state.sessions.length===1&&state;
+ });
+ assert.equal(completed.sessions[0].id,'native-focus');
+ assert.equal(completed.sessions[0].at,new Date(focusDeadline).toISOString());
+ assert.equal(completed.sessions[0].minutes,2);
+ assert.equal(completed.tasks[0].actual,2);
+ await evaluate("setTimeout(()=>location.reload(),25)");
+ await delay(2000);
+ assert.equal((await readFocus()).sessions.length,1);
+ console.log('Android recorded one focus session after backgrounding and turning off the screen.');
+
  await evaluate(`(async()=>{
   const {defaults,cleanTask,plannerClock,minutesToTime,STORAGE_KEY}=await import('/assets/core.js');
   const state=defaults();
