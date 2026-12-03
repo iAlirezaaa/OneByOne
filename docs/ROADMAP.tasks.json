@@ -99,8 +99,12 @@
       "dependsOn": [],
       "title": "قفل نسخه و ساخت قابل بازتولید",
       "acceptance": "نسخهٔ وابستگی‌ها، lockfile، شمارهٔ نسخه و build number هماهنگ؛ ساخت از checkout پاک؛ checksum و changelog.",
-      "status": "todo",
-      "evidence": []
+      "status": "done",
+      "evidence": [
+        "Web and mobile npm lockfiles and npm ci landed in PR #4. Two independent clean checkouts of 93c4c49 yielded identical bytes for all 37 web files; SHA256SUMS digest 38ca9df34ae8c0cb9bdd5065bfcb53cd4dbd30bd8c034ae559dfd17b2968ea8c. Release notes are in CHANGELOG.md.",
+        "Android CI 47205264245 verified 2.0.0 build 1 inside the compiled debug APK and uploaded its checksum.",
+        "macOS CI 47205758601 verified 2.0.0 build 1 and the bundled web entry point inside the compiled iOS simulator app. PR #5 merged to main."
+      ]
     },
     {
       "id": "R0-05",
