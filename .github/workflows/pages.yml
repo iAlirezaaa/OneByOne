@@ -25,6 +25,14 @@ jobs:
         run: npm run roadmap:check
       - name: Test scheduling, persistence and exports
         run: npm test
+      - name: Check calendar boundaries and imports across time zones
+        shell: bash
+        run: |
+          set -euo pipefail
+          for zone in Asia/Tehran America/New_York Pacific/Auckland; do
+            echo "Testing with TZ=$zone"
+            TZ="$zone" node --test tests/jalali.test.mjs tests/transfer.test.mjs tests/world.test.mjs
+          done
       - name: Check research, links and downloadable assets
         run: npm run check
       - name: Install browser test runner (development only)
