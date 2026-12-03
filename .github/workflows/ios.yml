@@ -11,7 +11,11 @@ permissions:
 jobs:
   simulator:
     runs-on: macos-15
-    timeout-minutes: 25
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        family: [iPhone, iPad]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -37,3 +41,36 @@ jobs:
           test "$build" = "$(node -p "require('./package.json').buildNumber")"
           test -s "$app/public/index.html"
           echo "Verified iOS simulator app $version, build $build"
+      - name: Install and launch on the simulator
+        timeout-minutes: 6
+        env:
+          SIMULATOR_FAMILY: ${{ matrix.family }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          app="$RUNNER_TEMP/onebyone-ios/Build/Products/Debug-iphonesimulator/App.app"
+          bundle=$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$app/Info.plist")
+          family="$SIMULATOR_FAMILY"
+          device=$(xcrun simctl list devices available --json | python3 -c '
+          import json, sys
+          family = sys.argv[1]
+          devices = json.load(sys.stdin)["devices"]
+          for runtime in sorted(devices, reverse=True):
+              if ".iOS-" not in runtime:
+                  continue
+              for device in devices[runtime]:
+                  if device["name"].startswith(family) and device["isAvailable"]:
+                      print(device["udid"])
+                      sys.exit(0)
+          sys.exit("No available " + family + " simulator")
+          ' "$family")
+          echo "Booting $family simulator $device"
+          xcrun simctl boot "$device"
+          xcrun simctl bootstatus "$device" -b
+          echo "Installing on $family"
+          xcrun simctl install "$device" "$app"
+          xcrun simctl launch "$device" "$bundle"
+          sleep 3
+          xcrun simctl terminate "$device" "$bundle"
+          xcrun simctl shutdown "$device"
+          echo "Installed and launched $bundle on $family"
