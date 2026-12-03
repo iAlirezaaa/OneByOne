@@ -15,9 +15,13 @@ export function dateLabel(value, options = {}) { return new Intl.DateTimeFormat(
 export function timeToMinutes(value) { if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(value || '')) return null; const [h,m] = value.split(':').map(Number); return h*60+m; }
 export function minutesToTime(value) { const n = Math.max(0, Math.min(1439, Math.floor(value))); return `${String(Math.floor(n/60)).padStart(2,'0')}:${String(n%60).padStart(2,'0')}`; }
 export function durationLabel(minutes) { const n = Math.max(0, Math.round(minutes)); return n >= 60 ? `${fa(Math.floor(n/60))} ساعت${n%60 ? ` و ${fa(n%60)} دقیقه` : ''}` : `${fa(n)} دقیقه`; }
+function calendarImportZone(value){
+ if(typeof value!=='string'||!/^(?:UTC|[A-Za-z][A-Za-z0-9_+-]*(?:\/[A-Za-z0-9_+-]+)+)$/.test(value))return '';
+ try{new Intl.DateTimeFormat('en',{timeZone:value});return value;}catch{return '';}
+}
 export function preferences(raw={}){
  const locale=['fa','en','ru'].includes(raw.locale)?raw.locale:'fa';
- return {locale,calendarView:['persian','gregory'].includes(raw.calendarView)?raw.calendarView:'auto',hourFormat:raw.hourFormat==='12'?'12':'24',density:raw.density==='compact'?'compact':'comfortable',startPage:['home','today','week','inbox','focus'].includes(raw.startPage)?raw.startPage:'home',quickEstimate:[15,30,45,60,90].includes(Number(raw.quickEstimate))?Number(raw.quickEstimate):30,taskOrder:['priority','time','added'].includes(raw.taskOrder)?raw.taskOrder:'added',showWellness:raw.showWellness!==false&&raw.showWellness!=='off',systemTheme:raw.systemTheme===true||raw.systemTheme==='on'};
+ return {locale,calendarView:['persian','gregory'].includes(raw.calendarView)?raw.calendarView:'auto',calendarImportZone:calendarImportZone(raw.calendarImportZone),hourFormat:raw.hourFormat==='12'?'12':'24',density:raw.density==='compact'?'compact':'comfortable',startPage:['home','today','week','inbox','focus'].includes(raw.startPage)?raw.startPage:'home',quickEstimate:[15,30,45,60,90].includes(Number(raw.quickEstimate))?Number(raw.quickEstimate):30,taskOrder:['priority','time','added'].includes(raw.taskOrder)?raw.taskOrder:'added',showWellness:raw.showWellness!==false&&raw.showWellness!=='off',systemTheme:raw.systemTheme===true||raw.systemTheme==='on'};
 }
 
 export function defaults() { return {schema:SCHEMA,tasks:[],goals:[],projects:[],routines:[],sleep:{},habits:[],moods:{},sessions:[],reviews:{},dailyNotes:{},dailyCapacity:{},settings:{capacity:360,buffer:20,startTime:'09:00',endTime:'18:00',weekStart:6,theme:'dark',focusMinutes:25,breakMinutes:5,name:'',motion:'system',...preferences()},timer:null,onboarded:false}; }
