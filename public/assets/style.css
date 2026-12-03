@@ -409,3 +409,32 @@ dialog{
   padding-bottom:calc(7px + var(--screen-inset-bottom));
  }
 }
+
+@media(max-width:760px){
+ .task-row .task-checkbox{
+  width:44px;
+  height:44px;
+  position:relative;
+  border:0;
+  background:transparent;
+ }
+ .task-row .task-checkbox::before{
+  content:'';
+  position:absolute;
+  width:20px;
+  height:20px;
+  box-sizing:border-box;
+  border:1px solid var(--faint);
+  border-radius:6px;
+ }
+ .task-row .task-checkbox.checked::before{
+  background:var(--sage);
+  border-color:var(--sage);
+ }
+ .task-row .task-checkbox .icon{position:relative}
+ .task-row>.icon-button,
+ .globe-workspace .globe-task-row>.icon-button{
+  width:44px;
+  height:44px;
+ }
+}
