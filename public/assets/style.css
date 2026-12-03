@@ -366,3 +366,6 @@ html[data-density=compact] .day-layout,html[data-density=compact] .settings-grid
  .globe-workspace .globe-task-row .icon-button{min-width:36px;min-height:36px}
 }
 @media(max-width:380px){.globe-workspace .topbar-actions .button{width:31px;min-height:34px}.globe-workspace .breadcrumbs>b{max-width:62px}.language-picker select{width:72px}}
+@media(max-width:700px){
+  .week-bottom>div{flex-wrap:wrap;max-width:100%}
+}
