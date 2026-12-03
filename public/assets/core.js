@@ -97,6 +97,13 @@ export function normalizeState(raw, strict = false) {
   for(const [date,n] of Object.entries(raw.dailyCapacity||{}).slice(-2000)) if(validDate(date)) state.dailyCapacity[date]=bounded(n,0,1440,360);
   const t=raw.timer;
   if(t&&typeof t==='object'&&['focus','break'].includes(t.mode)&&typeof t.id==='string') {const total=bounded(t.total,60,10800,1500);state.timer={id:cleanString(t.id,80),mode:t.mode,total,remaining:bounded(t.remaining,0,total,total),deadline:typeof t.deadline==='number'&&Number.isFinite(t.deadline)?t.deadline:null,taskId:cleanString(t.taskId,80),startedAt:cleanString(t.startedAt,40)||new Date().toISOString()};}
+  const last=raw.lastRescue;
+  if(last && validDate(last.date) && Array.isArray(last.entries)){
+    const schedule=v=>v && validDate(v.date) && (v.start==='' || timeToMinutes(v.start)!==null) && Number.isInteger(v.estimate) && v.estimate>=5 && v.estimate<=720;
+    const fields=v=>({date:v.date,start:v.start,estimate:v.estimate});
+    const entries=last.entries.slice(0,10000).filter(x=>x && typeof x.id==='string' && schedule(x.before) && schedule(x.after)).map(x=>({id:x.id,before:fields(x.before),after:fields(x.after)}));
+    if(entries.length)state.lastRescue={date:last.date,firstId:cleanString(last.firstId,80),entries};
+  }
   state.onboarded=raw.onboarded===true;
   return state;
 }
