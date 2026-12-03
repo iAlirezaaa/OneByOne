@@ -47,7 +47,7 @@ export function cleanHabit(raw){
    if(validDate(d)&&typeof n==='number'&&Number.isFinite(n)&&n>=0&&n<=1000000)values[d]=n;
  }
  const kind=raw.kind==='amount'?'amount':'check';
- return {id:cleanString(raw.id,80)||uid(),title:cleanString(raw.title,100).trim(),cue:cleanString(raw.cue,200),category:cleanString(raw.category,60).trim(),association:typeof raw.association==='string'&&/^[gp]:.{1,80}$/.test(raw.association)?raw.association:'',target:bounded(raw.target,1,7,5),kind,amountGoal:bounded(raw.amountGoal,1,1000000,1),unit:cleanString(raw.unit,30).trim(),archived:raw.archived===true,dates,values};
+ return {id:cleanString(raw.id,80)||uid(),title:cleanString(raw.title,100).trim(),cue:cleanString(raw.cue,200),category:cleanString(raw.category,60).trim(),association:typeof raw.association==='string'&&/^[gp]:.{1,80}$/.test(raw.association)?raw.association:'',target:bounded(raw.target,1,7,5),kind,amountGoal:bounded(raw.amountGoal,1,1000000,1),unit:cleanString(raw.unit,30).trim(),reminderTime:timeToMinutes(raw.reminderTime)===null?'':raw.reminderTime,archived:raw.archived===true,dates,values};
 }
 
 export function cleanMood(raw){
