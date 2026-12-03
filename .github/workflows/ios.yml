@@ -1,0 +1,39 @@
+name: Verify iOS simulator build
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'mobile/**'
+      - 'package.json'
+      - '.github/workflows/ios.yml'
+permissions:
+  contents: read
+jobs:
+  simulator:
+    runs-on: macos-15
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Generate the native project
+        working-directory: mobile
+        run: |
+          npm ci --ignore-scripts
+          npm run ios:add
+      - name: Build the simulator app
+        run: |
+          xcodebuild -project mobile/ios/App/App.xcodeproj -scheme App \
+            -configuration Debug -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/onebyone-ios" CODE_SIGNING_ALLOWED=NO build
+      - name: Verify the packaged version and bundled web entry point
+        run: |
+          set -euo pipefail
+          app="$RUNNER_TEMP/onebyone-ios/Build/Products/Debug-iphonesimulator/App.app"
+          version=$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$app/Info.plist")
+          build=$(/usr/libexec/PlistBuddy -c 'Print CFBundleVersion' "$app/Info.plist")
+          test "$version" = "$(node -p "require('./package.json').version")"
+          test "$build" = "$(node -p "require('./package.json').buildNumber")"
+          test -s "$app/public/index.html"
+          echo "Verified iOS simulator app $version, build $build"
