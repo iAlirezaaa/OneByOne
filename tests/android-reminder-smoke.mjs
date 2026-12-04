@@ -56,8 +56,19 @@ try{
  await until('native app bridge',()=>evaluate('Boolean(window.Capacitor?.Plugins?.App)'));
  adb('shell','input','keyevent','KEYCODE_WAKEUP');
  adb('shell','wm','dismiss-keyguard');
- await until('OneByOne foreground window',()=>adb('shell','dumpsys','window','windows')
-  .split(/\r?\n/).some(line=>line.includes('mCurrentFocus')&&line.includes(app)));
+ adb('shell','am','start','-n',app+'/.MainActivity');
+ const foreground=()=>{
+  const window=adb('shell','dumpsys','window');
+  const activities=adb('shell','dumpsys','activity','activities');
+  return (window+'\n'+activities).split(/\r?\n/)
+   .filter(line=>/mCurrentFocus|mFocusedApp|topResumedActivity|mResumedActivity/i.test(line));
+ };
+ try{
+  await until('OneByOne foreground activity',()=>foreground().some(line=>line.includes(app)));
+ }catch(error){
+  console.error('Foreground activity and window:',foreground());
+  throw error;
+ }
  await evaluate("window.nativeBackEvents=0; document.addEventListener('backbutton',()=>window.nativeBackEvents++)");
  await evaluate("location.hash='/today'");
  await until('mobile drawer control',()=>evaluate("Boolean(document.querySelector('.mobile-menu'))"));
@@ -67,8 +78,8 @@ try{
  try{
   await until('Android Back closed the drawer',()=>evaluate("document.querySelector('.mobile-menu')?.getAttribute('aria-expanded')==='false'"));
  }catch(error){
-  console.error('Back WebView state:',await evaluate("({route:location.hash,events:window.nativeBackEvents,platform:window.Capacitor.getPlatform(),menu:document.querySelector('.mobile-menu')?.getAttribute('aria-expanded')})"));
-  console.error(adb('shell','dumpsys','window','windows').split(/\r?\n/).filter(line=>/mCurrentFocus|mFocusedApp/.test(line)).join('\n'));
+  console.error('Back WebView state:',await evaluate("({route:location.hash,events:window.nativeBackEvents,platform:window.Capacitor.getPlatform(),width:innerWidth,menu:document.querySelector('.mobile-menu')?.getAttribute('aria-expanded')})"));
+  console.error('Foreground activity and window:',foreground());
   console.error(adb('logcat','-d','-t','250','Capacitor:V','Capacitor/Console:V','Capacitor/AppPlugin:V','*:S').slice(-12000));
   throw error;
  }
