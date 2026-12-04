@@ -53,6 +53,85 @@ try{
   socket.addEventListener('error',reject,{once:true});
  });
  await until('native notification bridge',()=>evaluate('Boolean(window.Capacitor?.Plugins?.LocalNotifications)'));
+ await until('native app bridge',()=>evaluate('Boolean(window.Capacitor?.Plugins?.App)'));
+ adb('shell','input','keyevent','KEYCODE_WAKEUP');
+ adb('shell','wm','dismiss-keyguard');
+ adb('shell','am','start','-n',app+'/.MainActivity');
+ const foreground=()=>{
+  const window=adb('shell','dumpsys','window');
+  const activities=adb('shell','dumpsys','activity','activities');
+  return (window+'\n'+activities).split(/\r?\n/)
+   .filter(line=>/mCurrentFocus|mFocusedApp|topResumedActivity|mResumedActivity/i.test(line));
+ };
+ try{
+  await until('OneByOne foreground activity',()=>foreground().some(line=>line.includes(app)));
+ }catch(error){
+  console.error('Foreground activity and window:',foreground());
+  throw error;
+ }
+ await evaluate("window.nativeBackEvents=0; document.addEventListener('backbutton',()=>window.nativeBackEvents++)");
+ await evaluate("location.hash='/today'");
+ await until('mobile drawer control',()=>evaluate("Boolean(document.querySelector('.mobile-menu'))"));
+ await evaluate("document.querySelector('.mobile-menu').click()");
+ assert.equal(await evaluate("document.querySelector('.mobile-menu').getAttribute('aria-expanded')"),'true');
+ adb('shell','input','keyevent','KEYCODE_BACK');
+ try{
+  await until('Android Back closed the drawer',()=>evaluate("document.querySelector('.mobile-menu')?.getAttribute('aria-expanded')==='false'"));
+ }catch(error){
+  console.error('Back WebView state:',await evaluate("({route:location.hash,events:window.nativeBackEvents,platform:window.Capacitor.getPlatform(),width:innerWidth,menu:document.querySelector('.mobile-menu')?.getAttribute('aria-expanded')})"));
+  console.error('Foreground activity and window:',foreground());
+  console.error(adb('logcat','-d','-t','250','Capacitor:V','Capacitor/Console:V','Capacitor/AppPlugin:V','*:S').slice(-12000));
+  throw error;
+ }
+ assert.equal(await evaluate('location.hash'),'#/today');
+
+ await evaluate(`(()=>{
+  document.dispatchEvent(new KeyboardEvent('keydown',{key:'k',ctrlKey:true,bubbles:true}));
+  document.activeElement?.blur();
+ })()`);
+ await until('task editor',()=>evaluate("Boolean(document.querySelector('#editor[open]'))"));
+ adb('shell','input','keyevent','KEYCODE_BACK');
+ await until('Android Back closed the editor',()=>evaluate("!document.querySelector('#editor[open]')"));
+ assert.equal(await evaluate('location.hash'),'#/today');
+
+ await evaluate("location.hash='/week'");
+ await until('weekly view',()=>evaluate("location.hash==='#/week'&&Boolean(document.querySelector('.week-board'))"));
+ adb('shell','input','keyevent','KEYCODE_BACK');
+ await until('Android Back followed WebView history',()=>evaluate("location.hash==='#/today'"));
+ console.log('Android Back closed the drawer and editor before following navigation history.');
+
+ const focusDeadline=await evaluate(`(async()=>{
+  const {defaults,cleanTask,STORAGE_KEY}=await import('/assets/core.js');
+  const state=defaults();
+  state.settings.locale='en';
+  state.tasks=[cleanTask({id:'focus-task',title:'Background focus smoke'})];
+  const deadline=Date.now()+20000;
+  state.timer={id:'native-focus',mode:'focus',total:120,remaining:120,deadline,taskId:'focus-task'};
+  localStorage.setItem(STORAGE_KEY,JSON.stringify(state));
+  setTimeout(()=>location.replace('/?focus-smoke=1#/focus'),25);
+  return deadline;
+ })()`);
+ await until('running focus screen',()=>evaluate("location.search==='?focus-smoke=1'&&document.querySelector('#timer-state')?.textContent==='Focusing.'"));
+ adb('shell','input','keyevent','KEYCODE_HOME');
+ adb('shell','input','keyevent','KEYCODE_SLEEP');
+ await delay(Math.max(0,focusDeadline-Date.now())+2000);
+ adb('shell','input','keyevent','KEYCODE_WAKEUP');
+ adb('shell','wm','dismiss-keyguard');
+ adb('shell','am','start','-n',app+'/.MainActivity');
+ const readFocus=()=>evaluate("JSON.parse(localStorage.getItem('hades.onebyone.v1'))");
+ const completed=await until('completed focus session after resume',async()=>{
+  const state=await readFocus();
+  return state.timer===null&&state.sessions.length===1&&state;
+ });
+ assert.equal(completed.sessions[0].id,'native-focus');
+ assert.equal(completed.sessions[0].at,new Date(focusDeadline).toISOString());
+ assert.equal(completed.sessions[0].minutes,2);
+ assert.equal(completed.tasks[0].actual,2);
+ await evaluate("setTimeout(()=>location.reload(),25)");
+ await delay(2000);
+ assert.equal((await readFocus()).sessions.length,1);
+ console.log('Android recorded one focus session after backgrounding and turning off the screen.');
+
  await evaluate(`(async()=>{
   const {defaults,cleanTask,plannerClock,minutesToTime,STORAGE_KEY}=await import('/assets/core.js');
   const state=defaults();
